@@ -27,7 +27,7 @@ By the 20th the money is gone and nobody saw it leave. Most expense apps answer 
 
 ### Type it the way you would say it
 
-`خضرة 90، تكسي 120` is two spends. The app splits the line, sorts each one into a category, and **the glass goes down while you are still typing**, so you see what it leaves before you save it.
+Write `خضرة 90، تكسي 120` and it knows that is two spends. The app splits the line, sorts each one into a category, and **the glass goes down while you are still typing**, so you see what it leaves before you save it.
 
 - Several spends on one line, in Arabic or Western digits
 - New liras, old liras or dollars
