@@ -6,7 +6,7 @@ import { billCost, budgetOf, exact, money, num, savedSoFar } from '../lib/money'
 import { excel } from '../lib/excel';
 import { fullDay, monthYear, periodName } from '../lib/words';
 import { download, downloadBackup, openSheet, readBackup, toast, undoable, useStore } from '../store';
-import { Choice, Line, NumberInput, useBoth, useToday } from '../ui';
+import { Choice, Line, NumberInput, Pour, useBoth, useToday, useWide } from '../ui';
 import { AccountSection } from './account';
 
 export function Payday({ value, onChange }: { value: number; onChange: (n: number) => void }) {
@@ -25,16 +25,19 @@ function Budget() {
   const month = data.months[p.key] ?? {};
   const both = useBoth();
   const [other, setOther] = useState(false);
-  const usual = data.settings.income - b.bills - data.settings.save;
-  return (
+  const wide = useWide();
+  const { income, save } = data.settings;
+  const usual = income - b.bills - save;
+  const note = usual > 0
+    ? <p className="muted">يعني حوالي {money(both(usual / p.days).syp, 'syp')} باليوم.</p>
+    : <p className="late" role="alert">الفواتير والتوفير أكتر من دخلك. خفف التوفير أو راجع فواتيرك.</p>;
+  const rows = (
     <section>
-      <Line label="دخلك بالشهر"><NumberInput value={data.settings.income} onChange={(n) => n && data.setSettings({ income: n })} cur="usd" /></Line>
-      <div className="line"><span className="line-label">ناقص الفواتير الثابتة</span><i className="dots" aria-hidden /><b className="price">{money(b.bills, 'usd')}</b></div>
-      <Line label="ناقص اللي بدك توفره"><NumberInput value={data.settings.save} onChange={(n) => data.setSettings({ save: n ?? 0 })} cur="usd" placeholder={num(0)} /></Line>
-      <div className="line total" data-bad={usual <= 0 || undefined}><span className="line-label">بيضل لمصروفك</span><b className="price">{money(usual, 'usd')}</b></div>
-      {usual > 0
-        ? <p className="muted">يعني حوالي {money(both(usual / p.days).syp, 'syp')} باليوم.</p>
-        : <p className="late" role="alert">الفواتير والتوفير أكتر من دخلك. خفف التوفير أو راجع فواتيرك.</p>}
+      <Line label="دخلك بالشهر"><NumberInput value={income} onChange={(n) => n && data.setSettings({ income: n })} cur="usd" /></Line>
+      {wide && <div className="line"><span className="line-label">ناقص الفواتير الثابتة</span><i className="dots" aria-hidden /><b className="price">{money(b.bills, 'usd')}</b></div>}
+      <Line label={wide ? 'ناقص اللي بدك توفره' : 'بدك توفر منه'}><NumberInput value={save} onChange={(n) => data.setSettings({ save: n ?? 0 })} cur="usd" placeholder={num(0)} /></Line>
+      {wide && <div className="line total" data-bad={usual <= 0 || undefined}><span className="line-label">بيضل لمصروفك</span><b className="price">{money(usual, 'usd')}</b></div>}
+      {wide && note}
       <Line label="بتقبض يوم" hint="منه بيبلش شهرك"><Payday value={data.settings.payday} onChange={(payday) => data.setSettings({ payday })} /></Line>
 
       {b.byHand ? (
@@ -49,6 +52,24 @@ function Budget() {
         </div>
       ) : <button type="button" className="link" onClick={() => setOther(true)}>دخلك هالشهر غير العادة؟</button>}
     </section>
+  );
+  if (wide) return rows;
+  // On a phone the sum is poured into the glass: what is drunk on top, what is promised under it.
+  const layers = usual <= 0 ? [] : [
+    { g: 'food', name: 'مصروفك', usd: usual, price: money(usual, 'usd') },
+    { g: 'home', name: 'توفيرك', usd: save, price: money(save, 'usd') },
+    { g: 'road', name: 'فواتيرك الثابتة', usd: b.bills, price: money(b.bills, 'usd') },
+  ].filter((l) => l.usd > 0);
+  return (
+    <>
+      <Pour layers={layers} label="دخلك وين بيروح" data-state={usual <= 0 ? 'out' : undefined}>
+        <header className="bar"><h1>ميزانيتي</h1></header>
+        <p className="lead">بيضل لمصروفك</p>
+        <p className="figure small">{num(usual, usual < 100 ? 2 : 0)} <small>$ بالشهر</small></p>
+        {note}
+      </Pour>
+      {rows}
+    </>
   );
 }
 
@@ -128,9 +149,10 @@ function Files() {
 
 export function Plan() {
   const { bills, settings, setSettings } = useStore();
+  const wide = useWide();
   return (
     <div className="plan">
-      <header className="bar"><h1>ميزانيتي</h1></header>
+      {wide && <header className="bar"><h1>ميزانيتي</h1></header>}
       <Budget />
       <section>
         <h2>الفواتير الثابتة</h2>

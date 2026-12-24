@@ -1,13 +1,14 @@
 import { ChartBarDecreasing, NotebookPen, Wallet } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { SyncMark } from './views/account';
+import { Dock } from './views/dock';
 import { Month } from './views/month';
 import { Plan } from './views/plan';
 import { Setup } from './views/setup';
 import { Sheets } from './views/sheets';
 import { TodayPage } from './views/today';
 import { useStore } from './store';
-import { Toast, useMedia } from './ui';
+import { Toast, useMedia, useWide } from './ui';
 
 export type Tab = 'today' | 'month' | 'plan';
 const TABS = [['today', 'اليوم', NotebookPen], ['month', 'وين راحوا', ChartBarDecreasing], ['plan', 'ميزانيتي', Wallet]] as const;
@@ -16,18 +17,20 @@ const fromHash = (): Tab => (TABS.find(([t]) => `#${t}` === location.hash)?.[0] 
 function useTheme() {
   const theme = useStore((s) => s.settings.theme);
   const night = useMedia('(prefers-color-scheme: dark)');
+  const dark = theme === 'dark' || (theme === 'auto' && night);
+  useEffect(() => { document.documentElement.dataset.theme = dark ? 'dark' : 'light'; }, [dark]);
+  // The phone's own bar takes the colour of what stands under it: the page, or the rim of the glass, red when the money is out.
+  const last = useRef('');
   useEffect(() => {
-    const dark = theme === 'dark' || (theme === 'auto' && night);
-    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-    document.querySelector('meta[name=theme-color]')!.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--page').trim());
-  }, [theme, night]);
+    const now = getComputedStyle(document.documentElement).getPropertyValue('--bar').trim();
+    if (now !== last.current) document.querySelector('meta[name=theme-color]')!.setAttribute('content', (last.current = now));
+  });
 }
 
 export function App() {
   useTheme();
-  useStore((s) => s.settings.digits); // every figure is redrawn when the digits change
-  const started = useStore((s) => s.started);
-  const wide = useMedia('(min-width: 1000px)');
+  const { started } = useStore(); // all of it: every figure is redrawn when the digits change, and the phone's bar follows the glass
+  const wide = useWide();
   const [tab, setTab] = useState<Tab>(fromHash);
   useEffect(() => {
     const f = () => setTab(fromHash());
@@ -58,7 +61,7 @@ export function App() {
       ) : (
         <main className="page" key={tab}>{tab === 'today' ? <TodayPage go={go} /> : tab === 'month' ? <Month /> : <Plan />}</main>
       )}
-      {nav}
+      {wide ? nav : <Dock here={tab === 'today'}>{nav}</Dock>}
       <Sheets />
       <Toast />
     </div>

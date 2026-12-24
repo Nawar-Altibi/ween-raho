@@ -3,8 +3,10 @@ import {
 } from 'lucide-react';
 import { animate, useReducedMotion } from 'motion/react';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type HTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import type { CatId, Cur, ISO } from './types';
 import { CATS, CAT_IDS } from './lib/cats';
+import { EASE, knock, still, useDrag, useTilt } from './drag';
 import { todayISO } from './lib/dates';
 import { fig, num, readNumber, type Cash } from './lib/money';
 import { useStore, useUi } from './store';
@@ -32,6 +34,9 @@ export function useMedia(query: string): boolean {
   }, [query]);
   return on;
 }
+
+/** From here on the notebook lies open, two pages side by side. Below it, the phone's own layout. */
+export const useWide = () => useMedia('(min-width: 1000px)');
 
 /** Dollars at today's rate, in both currencies. */
 export const useBoth = () => {
@@ -68,18 +73,64 @@ export function CatGrid({ value, onPick }: { value: CatId; onPick: (c: CatId) =>
 /* ---------- the glass ---------- */
 
 let poured = false; // the glass fills once, when the app opens
-/** Today's money as a glass of juice: it stands as high as what is left, and moves when a line is written. */
-export function Glass({ level, label, children, ...rest }: { level: number; label?: string; children: ReactNode } & HTMLAttributes<HTMLElement>) {
+const down = (level: number) => (level > 0 ? `translateY(${(1 - level) * 100}%)` : 'translateY(calc(100% + 24px))');
+/** Today's money as a glass of juice: it stands as high as what is left, and moves when a line is written.
+    `from` is where it stood before the line being typed, and shows what the line would take. */
+export function Glass({ level, from, label, children, ...rest }: { level: number; from?: number; label?: string; children: ReactNode } & HTMLAttributes<HTMLElement>) {
   const [at, set] = useState(poured ? level : 0);
+  const ref = useRef<HTMLElement>(null);
+  const wide = useWide();
+  useTilt(ref, !wide);
   useEffect(() => { poured = true; const f = requestAnimationFrame(() => set(level)); return () => cancelAnimationFrame(f); }, [level]);
   return (
-    <section {...rest} className="glass">
-      <div className="juice" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true} style={{ transform: at > 0 ? `translateY(${(1 - at) * 100}%)` : 'translateY(calc(100% + 24px))' }}>
+    <section {...rest} ref={ref} className="glass">
+      {from !== undefined && <div className="juice sip" aria-hidden style={{ transform: down(from) }}><i /></div>}
+      <div className="juice" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true} style={{ transform: down(at) }}>
         <i key={level} />
       </div>
       <div className="glass-in">{children}</div>
     </section>
   );
+}
+
+export interface Layer { g: string; name: string; usd: number; price: string }
+/** The same glass poured in layers, as wide as the phone: the more a thing took, the deeper it stands. */
+export function Pour({ layers, label, children, ...rest }: { layers: Layer[]; label: string; children: ReactNode } & HTMLAttributes<HTMLElement>) {
+  const all = layers.reduce((t, l) => t + l.usd, 0);
+  return (
+    <section {...rest} className="pour">
+      <div className="pour-in">{children}</div>
+      {all > 0 && (
+        <ul className="pour-layers" aria-label={label} style={{ blockSize: Math.max(186, layers.length * 44) }}>
+          {layers.map((l) => <li key={l.g} data-g={l.g} style={{ flexGrow: (l.usd / all) * 100 }}><span>{l.name}</span><b>{l.price}</b></li>)}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+/** Pulled sideways it moves in time. What is next waits on the left in Arabic, so the finger goes right for it. */
+export function Flick({ can, onMove, children }: { can: (n: 1 | -1) => boolean; onMove: (n: 1 | -1) => void; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const drag = useDrag({
+    can: (axis) => axis === 'x',
+    move: (d) => { ref.current!.style.transform = `translateX(${can(d > 0 ? 1 : -1) ? d : d * 0.18}px)`; },
+    end: (d, v) => {
+      const el = ref.current!;
+      const way = d > 0 ? 1 : -1;
+      const at = el.style.transform || 'none';
+      const go = can(way) && (Math.abs(d) > 90 || (Math.abs(d) > 20 && v * way > 0.35));
+      el.style.transform = '';
+      if (!go) { if (d) el.animate([{ transform: at }, { transform: 'none' }], { duration: still() ? 0 : 280, easing: EASE }); return; }
+      const turn = () => {
+        flushSync(() => onMove(way));
+        el.animate([{ transform: `translateX(${-way * 56}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: still() ? 0 : 280, easing: EASE });
+      };
+      if (still()) turn();
+      else el.animate([{ transform: at, opacity: 1 }, { transform: `translateX(${d + way * 40}px)`, opacity: 0 }], { duration: 90, easing: 'ease-in' }).onfinish = turn;
+    },
+  });
+  return <div ref={ref} className="flick" {...drag}>{children}</div>;
 }
 
 /* ---------- figures ---------- */
@@ -161,6 +212,18 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
   const id = useId();
   useEffect(() => { const d = ref.current!; if (!d.open) d.showModal(); }, []);
   const close = () => ref.current?.close();
+  // On a phone the sheet is pulled down by its head, and goes on from where the finger left it.
+  const drag = useDrag({
+    can: (axis, way) => axis === 'y' && way === 1 && !matchMedia('(min-width: 640px)').matches,
+    move: (d) => { const s = ref.current!.style; s.transition = 'none'; s.translate = `0 ${Math.max(0, d)}px`; },
+    end: (d, v) => {
+      const el = ref.current!;
+      el.style.transition = '';
+      void el.offsetHeight;
+      el.style.translate = '';
+      if (d > 110 || (d > 24 && v > 0.5)) { knock(); close(); }
+    },
+  });
   return (
     <dialog
       ref={ref} className="sheet" aria-labelledby={id}
@@ -168,7 +231,7 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
       onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}
     >
       <div className="sheet-in">
-        <header><h2 id={id}>{title}</h2><button type="button" className="icon-btn" aria-label="سكّر" onClick={close}><X aria-hidden /></button></header>
+        <header {...drag}><h2 id={id}>{title}</h2><button type="button" className="icon-btn" aria-label="سكّر" onClick={close}><X aria-hidden /></button></header>
         {children(close)}
       </div>
     </dialog>

@@ -1,17 +1,19 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import type { Tab } from '../app';
 import { daysBetween } from '../lib/dates';
-import { closing, CUR, money, num, todayOf } from '../lib/money';
+import { closing, CUR, fig, money, num, todayOf } from '../lib/money';
 import { insight } from '../lib/insight';
 import { daysWord, fullDay, insightText, periodName } from '../lib/words';
-import { openSheet, toast, useStore } from '../store';
-import { Glass, NumberInput, Rolling, useBoth, useToday } from '../ui';
-import { Entry } from './entry';
+import { openSheet, toast, useStore, useUi } from '../store';
+import { Glass, NumberInput, Rolling, useBoth, useToday, useWide } from '../ui';
+import { Entry, Usual } from './entry';
 import { Day, groupDays } from './ledger';
 
-/** What may still be spent today, standing in its glass. */
-function Share({ go }: { go: (t: Tab) => void }) {
+/** What may still be spent today, standing in its glass. On a phone the glass is the top of the screen, with `bar` inside its rim. */
+function Share({ go, bar }: { go: (t: Tab) => void; bar?: ReactNode }) {
   const data = useStore();
+  const wide = useWide();
+  const typed = useUi((u) => u.about);
   const { show } = data.settings;
   const both = useBoth();
   const t = todayOf(data, useToday());
@@ -23,15 +25,25 @@ function Share({ go }: { go: (t: Tab) => void }) {
   const usd = t.state === 'out' ? Math.max(0, -t.monthLeft) : Math.abs(t.left);
   const title = { ok: 'فيك تصرف اليوم', over: 'زدت اليوم', out: 'خلص مصروف الشهر' }[t.state];
   const ratio = t.state === 'ok' ? Math.min(1, t.share > 0 ? t.left / t.share : 0) : 1;
+  // While a line is being typed on the phone, the glass already stands where it would leave it.
+  const about = wide || t.state !== 'ok' ? 0 : typed;
+  const after = t.left - about;
+  const value = both(usd)[show];
   return (
-    <Glass data-state={t.state} level={t.state === 'ok' ? ratio : 0} label={t.state === 'ok' ? `باقي ${num(Math.round(ratio * 100))}٪ من حصة اليوم` : title}>
+    <Glass
+      data-state={t.state} level={t.state === 'ok' ? Math.max(0, ratio - (t.share > 0 ? about / t.share : 0)) : 0} from={about > 0 ? ratio : undefined}
+      label={t.state === 'ok' ? `باقي ${num(Math.round(ratio * 100))}٪ من حصة اليوم` : title}
+    >
+      {bar}
       <h1>{title}</h1>
-      <button type="button" className="figure" onClick={() => data.setSettings({ show: other })} aria-label={`${say(usd)}. اعرض الأرقام ${other === 'usd' ? 'بالدولار' : 'بالليرة'}`}>
-        <Rolling value={both(usd)[show]} cur={show} /> <small>{CUR[show]}</small>
+      <button type="button" className={fig(value, show).length > 7 ? 'figure long' : 'figure'} onClick={() => data.setSettings({ show: other })} aria-label={`${say(usd)}. اعرض الأرقام ${other === 'usd' ? 'بالدولار' : 'بالليرة'}`}>
+        <Rolling value={value} cur={show} /> <small>{CUR[show]}</small>
         <em>{money(both(usd)[other], other)}</em>
       </button>
       {t.state === 'out' ? (
         <p>زايد عليه هالقد، وباقي {daysWord(t.days)} لآخر الشهر. <button type="button" className="link" onClick={() => go('plan')}>عدّل ميزانيتك</button></p>
+      ) : about > 0 ? (
+        <p className="after">{after >= 0 ? <>بيضل <b>{say(after)}</b> بعد هالسطر</> : <>بتزيد <b>{say(-after)}</b> عن حصة اليوم</>}</p>
       ) : (
         <p>
           <span>{t.spent.usd > 0 ? `صرفت ${money(spent, show)} من ${money(both(t.left)[show] + spent, show)}` : 'لسا ما صرفت شي اليوم'}</span>
@@ -82,17 +94,18 @@ function CloseMonth({ today }: { today: string }) {
 export function TodayPage({ go }: { go: (t: Tab) => void }) {
   const today = useToday();
   const data = useStore();
-  const [fresh, setFresh] = useState<Set<string>>(new Set());
+  const wide = useWide();
+  const written = useUi((u) => u.fresh);
+  const fresh = useMemo(() => new Set(written), [written]);
   const days = useMemo(() => groupDays(data.spends.filter((s) => s.date <= today)), [data.spends, today]);
   const now = days.find(([d]) => d === today)?.[1] ?? [];
   const earlier = days.filter(([d]) => d !== today && daysBetween(d, today) <= 7).slice(0, 3);
   const seen = useMemo(() => insight(data, today), [data.spends, data.settings.payday, today]);
 
+  const bar = <header className="bar"><time dateTime={today}>{fullDay(today)}</time><RateButton today={today} /></header>;
   return (
     <>
-      <header className="bar"><time dateTime={today}>{fullDay(today)}</time><RateButton today={today} /></header>
-      <Share go={go} />
-      <Entry today={today} onLogged={(ids) => setFresh(new Set(ids))} />
+      {wide ? <>{bar}<Share go={go} /><Entry today={today} /></> : <><Share go={go} bar={bar} /><Usual today={today} /></>}
       <CloseMonth today={today} />
       <Day date={today} today={today} rows={now} fresh={fresh} empty="اللي بتسجله اليوم بيطلع هون." />
       <section className="note">

@@ -1,18 +1,57 @@
+import { Trash2 } from 'lucide-react';
+import { useRef, type ReactNode } from 'react';
+import { EASE, knock, still, useDrag } from '../drag';
 import type { ISO, Spend } from '../types';
 import { CATS } from '../lib/cats';
 import { exact, fig, sum } from '../lib/money';
 import { nearDay } from '../lib/words';
-import { openSheet, useStore } from '../store';
-import { CatIcon } from '../ui';
+import { openSheet, undoable, useStore } from '../store';
+import { CatIcon, useWide } from '../ui';
 
 export function SpendRow({ s, fresh }: { s: Spend; fresh?: boolean }) {
+  const wide = useWide();
+  const cls = fresh ? 'entry fresh' : 'entry';
+  const line = (
+    <button type="button" onClick={() => openSheet({ type: 'spend', id: s.id })}>
+      <CatIcon cat={s.cat} />
+      <span className="what">{s.title || CATS[s.cat]}{s.billId && <small>فاتورة ثابتة</small>}</span>
+      <span className="price">{exact(s.amount, s.cur)}</span>
+    </button>
+  );
+  return wide ? <li className={cls}>{line}</li> : <Slide id={s.id} className={cls}>{line}</Slide>;
+}
+
+/** On a phone a line slides right under the finger and is rubbed out. It can be taken back. */
+function Slide({ id, className, children }: { id: string; className: string; children: ReactNode }) {
+  const li = useRef<HTMLLIElement>(null);
+  const front = useRef<HTMLDivElement>(null);
+  const far = useRef(false);
+  const FAR = 104;
+  const drag = useDrag({
+    can: (axis, way) => axis === 'x' && way === 1,
+    move: (d) => {
+      front.current!.style.transform = `translateX(${d < 0 ? d * 0.15 : d > FAR ? FAR + (d - FAR) * 0.45 : d}px)`;
+      const now = d > FAR;
+      if (now !== far.current) { far.current = now; li.current!.toggleAttribute('data-ready', now); if (now) knock(); }
+    },
+    end: (d, v) => {
+      const el = front.current!;
+      const from = el.style.transform || 'none';
+      const go = far.current || (d > 40 && v > 0.6);
+      far.current = false;
+      el.style.transform = '';
+      const rub = () => undoable('انمحى السطر', () => useStore.getState().removeSpend(id));
+      if (!go) { el.animate([{ transform: from }, { transform: 'none' }], { duration: still() ? 0 : 280, easing: EASE }); li.current!.removeAttribute('data-ready'); return; }
+      if (still()) { rub(); return; }
+      const h = li.current!.offsetHeight;
+      el.animate([{ transform: from }, { transform: 'translateX(110%)' }], { duration: 220, easing: EASE, fill: 'forwards' });
+      li.current!.animate([{ height: `${h}px` }, { height: '0px' }], { duration: 220, delay: 60, easing: EASE, fill: 'forwards' }).onfinish = rub;
+    },
+  });
   return (
-    <li className={fresh ? 'entry fresh' : 'entry'}>
-      <button type="button" onClick={() => openSheet({ type: 'spend', id: s.id })}>
-        <CatIcon cat={s.cat} />
-        <span className="what">{s.title || CATS[s.cat]}{s.billId && <small>فاتورة ثابتة</small>}</span>
-        <span className="price">{exact(s.amount, s.cur)}</span>
-      </button>
+    <li ref={li} className={className} {...drag}>
+      <span className="rub" aria-hidden><Trash2 />امحيه</span>
+      <div ref={front} className="front">{children}</div>
     </li>
   );
 }

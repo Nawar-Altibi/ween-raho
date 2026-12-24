@@ -6,6 +6,7 @@
   --text: #17301f; --soft: #56665a; --red: #ad0f2e; --green: #00592e; --empty: #ffdcd6;
   --food: #ffb52e; --home: #3f9157; --road: #4a8fc9; --self: #e0685c; --people: #9470d2; --other: #8f897d;
   --shade: 60 40 10;
+  --bar: var(--page);
   --edge: 20px;
   --out: cubic-bezier(0.23, 1, 0.32, 1);
   --drawer: cubic-bezier(0.32, 0.72, 0, 1);

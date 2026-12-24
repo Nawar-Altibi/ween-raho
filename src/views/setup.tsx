@@ -5,7 +5,7 @@ import { daysBetween } from '../lib/dates';
 import { cash, fixRate, money, num, setDigits } from '../lib/money';
 import { CAN_SIGN_IN } from '../firebase-config';
 import { useStore } from '../store';
-import { Choice, Glass, Line, NumberInput, useToday } from '../ui';
+import { Choice, Glass, Line, NumberInput, useToday, useWide } from '../ui';
 import { FirstSignIn } from './account';
 import { firstPeriod, Payday } from './plan';
 
@@ -15,6 +15,7 @@ interface Row { name: string; cat: CatId; amount: number | null; cur: Cur }
 /** The first page. The daily figure at the foot is worked out as the lines are filled. */
 export function Setup() {
   const today = useToday();
+  const wide = useWide();
   const [income, setIncome] = useState<number | null>(null);
   const [payday, setPayday] = useState(1);
   const [typedRate, setRate] = useState<number | null>(null);
@@ -53,7 +54,7 @@ export function Setup() {
     <form className="setup" onSubmit={(e) => { e.preventDefault(); start(); }}>
       <header><h1>وين راحوا؟</h1><p>دفتر صغير لمصروفك. عبّي هالسطور مرة وحدة، وبعدها بس اكتب شو صرفت.</p></header>
 
-      <Line label="دخلك بالشهر"><NumberInput autoFocus value={income} onChange={setIncome} cur="usd" placeholder={num(500)} /></Line>
+      <Line label="دخلك بالشهر"><NumberInput autoFocus={wide} value={income} onChange={setIncome} cur="usd" placeholder={num(500)} /></Line>
       <Line label="بتقبض يوم" hint="منه بيبلش شهرك"><Payday value={payday} onChange={setPayday} /></Line>
       <Line label="الدولار بكم ليرة؟" hint={typedRate && rate !== typedRate ? `يعني ${num(rate!, 2)} جديدة` : 'على السعر اللي بتصرّف عليه'}>
         <NumberInput value={typedRate} onChange={setRate} cur="syp" placeholder={num(145)} />

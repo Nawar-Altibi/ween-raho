@@ -7,7 +7,7 @@ import { byCat, sameDaysBefore } from '../lib/insight';
 import { daily, fig, money, num, sum } from '../lib/money';
 import { daysWord, periodName, timesWord } from '../lib/words';
 import { useStore } from '../store';
-import { CatIcon, groupOf, useToday } from '../ui';
+import { CatIcon, Flick, groupOf, Pour, useToday, useWide } from '../ui';
 import { Day, groupDays } from './ledger';
 
 /** The month as a layered glass, one layer for each colour, the biggest at the bottom. */
@@ -19,6 +19,17 @@ function Layers({ list }: { list: { cat: CatId; all: { usd: number } }[] }) {
       {[...groups].sort((a, b) => a[1] - b[1]).map(([g, usd]) => <i key={g} data-g={g} style={{ flexGrow: usd }} />)}
     </div>
   );
+}
+
+/** What each colour of the glass is made of. */
+const GROUP: Record<string, string> = { food: 'أكل وقهوة', home: 'البيت', road: 'مواصلات', self: 'صحة ولبس', people: 'أهل وتسلية', other: 'غير شي' };
+function pour(list: { cat: CatId; all: { usd: number; syp: number } }[], show: 'usd' | 'syp') {
+  const groups = new Map<string, { cats: CatId[]; usd: number; shown: number }>();
+  for (const { cat, all } of list) {
+    const g = groups.get(groupOf(cat)) ?? { cats: [], usd: 0, shown: 0 };
+    groups.set(groupOf(cat), { cats: [...g.cats, cat], usd: g.usd + all.usd, shown: g.shown + all[show] });
+  }
+  return [...groups].sort((a, b) => a[1].usd - b[1].usd).map(([g, { cats, usd, shown }]) => ({ g, usd, name: cats.length > 1 ? GROUP[g] : CATS[cats[0]], price: money(shown, show) }));
 }
 
 /** The same thing bought ten times is one line: «تكسي، ١٠ مرات». */
@@ -41,6 +52,7 @@ function Titles({ rows }: { rows: Spend[] }) {
 
 export function Month() {
   const today = useToday();
+  const wide = useWide();
   const data = useStore();
   const { payday, show } = data.settings;
   const current = periodOf(today, payday);
@@ -70,30 +82,31 @@ export function Month() {
   };
   const first = data.spends.reduce((m, s) => (s.date < m ? s.date : m), today);
 
+  const can = (n: 1 | -1) => (n === 1 ? back < 0 : p.start > first);
+  const bar = (
+    <header className="bar">
+      <h1>وين راحوا؟</h1>
+      <div className="pager">
+        <button type="button" className="icon-btn" aria-label="الشهر السابق" disabled={!can(-1)} onClick={() => setBack(back - 1)}><ChevronRight aria-hidden /></button>
+        <span aria-live="polite">{periodName(p, today)}</span>
+        <button type="button" className="icon-btn" aria-label="الشهر الجاي" disabled={!can(1)} onClick={() => setBack(back + 1)}><ChevronLeft aria-hidden /></button>
+      </div>
+    </header>
+  );
+  const figure = <p className="figure small">{fig(total[show], show)} <small>{show === 'usd' ? '$' : 'ليرة'}</small></p>;
+  const split = <p className="muted">{bills.length > 0 && own.length > 0
+    ? `${money(spent[show], show)} مصروفك، و${money(sum(bills)[show], show)} فواتير ثابتة.`
+    : `بـ${daysWord(elapsed)}.`}</p>;
+
   return (
     <>
-      <header className="bar">
-        <h1>وين راحوا؟</h1>
-        <div className="pager">
-          <button type="button" className="icon-btn" aria-label="الشهر السابق" disabled={p.start <= first} onClick={() => setBack(back - 1)}><ChevronRight aria-hidden /></button>
-          <span aria-live="polite">{periodName(p, today)}</span>
-          <button type="button" className="icon-btn" aria-label="الشهر الجاي" disabled={back === 0} onClick={() => setBack(back + 1)}><ChevronLeft aria-hidden /></button>
-        </div>
-      </header>
+      {wide ? bar : <Flick can={can} onMove={(n) => setBack(back + n)}><Pour layers={pour(list, show)} label="مصروفك">{bar}{rows.length > 0 && <>{figure}{split}</>}</Pour></Flick>}
 
       {rows.length === 0 ? (
         <section className="empty"><h2>لسا ما في شي مكتوب</h2><p>سجّل أول مصروف من صفحة «اليوم»، وبتشوف هون وين عم يروحوا.</p></section>
       ) : (
         <>
-          <section className="sum">
-            <div>
-            <p className="figure small">{fig(total[show], show)} <small>{show === 'usd' ? '$' : 'ليرة'}</small></p>
-            <p className="muted">{bills.length > 0 && own.length > 0
-              ? `${money(spent[show], show)} مصروفك، و${money(sum(bills)[show], show)} فواتير ثابتة.`
-              : `بـ${daysWord(elapsed)}.`}</p>
-            </div>
-            {list.length > 0 && <Layers list={list} />}
-          </section>
+          {wide && <section className="sum"><div>{figure}{split}</div>{list.length > 0 && <Layers list={list} />}</section>}
           <ul className="where">
             {list.map(({ cat, rows: r, all }) => {
               const c = change(cat);

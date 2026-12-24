@@ -146,8 +146,15 @@ export function parseData(x: unknown): Data | null {
 /* ---------- what is open on screen ---------- */
 
 export type SheetState = { type: 'spend'; id: string } | { type: 'bill'; id?: string } | { type: 'rate' };
-interface Ui { sheet: SheetState | null; toast: { id: number; text: string; undo?: () => void } | null }
-export const useUi = create<Ui>()(() => ({ sheet: null, toast: null }));
+interface Ui {
+  sheet: SheetState | null;
+  toast: { id: number; text: string; undo?: () => void } | null;
+  /** The lines just written, drawn in once. */
+  fresh: string[];
+  /** Dollars in the line being typed, so the glass shows them before they are written. */
+  about: number;
+}
+export const useUi = create<Ui>()(() => ({ sheet: null, toast: null, fresh: [], about: 0 }));
 export const openSheet = (sheet: SheetState | null) => useUi.setState({ sheet });
 
 export function toast(text: string, undo?: () => void) {
