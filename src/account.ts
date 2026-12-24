@@ -35,10 +35,12 @@ export function startCloud() {
   });
 }
 
-/** null when the person simply changed their mind. */
+/** null when a newer tap replaced this one. A closed window always gets a word: the person may not be the one who closed it. */
 export function accountError(e: unknown): string | null {
   const code = (e as { code?: string })?.code ?? '';
-  if (/popup-closed-by-user|cancelled-popup-request|user-cancelled/.test(code)) return null;
+  if (/cancelled-popup-request/.test(code)) return null;
+  if (/popup-closed-by-user|user-cancelled/.test(code)) return 'وقف الدخول قبل ما يخلص. جرّب مرة تانية، وخلي نافذة Google تسكّر لحالها.';
+  if (code === 'slow') return 'النت بطيء هلق وما لحقنا نوصل لحسابك. جرّب مرة تانية.';
   if (code === 'other-account') return 'هالجهاز مربوط بحساب تاني. فوت بنفس الحساب يلي كنت فايت فيه.';
   if (code === 'newer') return 'حسابك محفوظ بنسخة أحدث من التطبيق. سكّره وافتحه من جديد ليتحدّث.';
   if (code === 'unreadable') return 'النسخة المحفوظة بحسابك ما انقرت، فما لمسناها. بياناتك على هالجهاز سليمة.';

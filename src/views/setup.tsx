@@ -4,9 +4,9 @@ import type { CatId, Cur } from '../types';
 import { daysBetween } from '../lib/dates';
 import { cash, fixRate, money, num, setDigits } from '../lib/money';
 import { CAN_SIGN_IN } from '../firebase-config';
-import { toast, useStore } from '../store';
+import { useStore } from '../store';
 import { Choice, Glass, Line, NumberInput, useToday } from '../ui';
-import { SignIn } from './account';
+import { FirstSignIn } from './account';
 import { firstPeriod, Payday } from './plan';
 
 const COMMON: [string, CatId][] = [['إيجار', 'home'], ['أمبير', 'power'], ['كهربا', 'power'], ['نت', 'net'], ['موبايل', 'net'], ['نادي', 'fun']];
@@ -97,11 +97,7 @@ export function Setup() {
         <button type="submit" className="btn big" disabled={!ready}>افتح الدفتر</button>
       </div>
 
-      {CAN_SIGN_IN && (
-        <section className="have"><p className="muted">عندك دفتر على جهاز تاني؟</p>
-          <SignIn quiet label="فوت بحساب Google" onDone={(found) => { if (!found) toast('ما لقينا دفتر بهالحساب. عبّي السطور وبينحفظ فيه.'); }} />
-        </section>
-      )}
+      {CAN_SIGN_IN && <FirstSignIn />}
     </form>
   );
 }

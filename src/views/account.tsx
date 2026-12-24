@@ -23,9 +23,34 @@ export function SignIn({ label, quiet, onDone }: { label: string; quiet?: boolea
   };
   return (
     <>
-      <button className={`btn ${quiet ? 'quiet' : ''}`} disabled={busy} onClick={() => void enter()}><Cloud aria-hidden />{busy ? 'عم نفوت…' : label}</button>
+      <button type="button" className={`btn ${quiet ? 'quiet' : ''}`} disabled={busy} onClick={() => void enter()}><Cloud aria-hidden />{busy ? 'عم نفوت…' : label}</button>
       {error && <p className="late" role="alert">{error}</p>}
     </>
+  );
+}
+
+/** On the first page. An account with no notebook yet leaves the form as it was, so this has to say who is in, and keep saying it. */
+export function FirstSignIn() {
+  const owner = useStore((s) => s.owner);
+  const { ready, user } = useAccount();
+  const [error, setError] = useState<string | null>(null);
+  const leave = () => loadCloud().then((c) => c.signOut()).then(() => setError(null), (e) => setError(accountError(e)));
+  return (
+    <section className="have" aria-live="polite">
+      {!owner || (ready && !user) ? (
+        <>
+          <p className="muted">عندك دفتر على جهاز تاني؟</p>
+          <SignIn quiet label="فوت بحساب Google" onDone={() => {}} />
+        </>
+      ) : (
+        <>
+          <p className="sync-line"><Cloud aria-hidden />فتت بحسابك{user && <b dir="ltr">{user.email}</b>}</p>
+          <p>ما في دفتر بهالحساب لسا. عبّي السطور فوق وافتح الدفتر، وبينحفظ فيه لحاله.</p>
+          <button type="button" className="btn quiet" disabled={!user} onClick={() => void leave()}>مو هالحساب؟ اطلع</button>
+          {error && <p className="late" role="alert">{error}</p>}
+        </>
+      )}
+    </section>
   );
 }
 

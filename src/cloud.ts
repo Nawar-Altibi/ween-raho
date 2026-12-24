@@ -19,11 +19,16 @@ google.setCustomParameters({ prompt: 'select_account' });
 
 const PAUSE = 2000; // let a burst of taps settle into one write
 const RETRY = 60_000;
+const PATIENCE = 20_000; // Firestore itself can wait for an answer for ever
 /* One compressed document per person, and Firestore stops at 1 MiB: many years of spends
    (lib/sync.test.ts measures it). Past it, move each year to its own document. */
 const LIMIT = 1_000_000;
 
 const fail = (code: string) => Object.assign(new Error(code), { code });
+const inTime = <T,>(work: Promise<T>): Promise<T> => {
+  let late: ReturnType<typeof setTimeout>;
+  return Promise.race([work, new Promise<never>((_, no) => { late = setTimeout(() => no(fail('slow')), PATIENCE); })]).finally(() => clearTimeout(late));
+};
 const saveRef = (uid: string) => doc(db, 'users', uid);
 
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -54,7 +59,7 @@ async function run(): Promise<boolean> {
   try {
     if (!navigator.onLine) throw fail('offline');
     useAccount.setState({ sync: 'busy' });
-    const { mine, next, rev, found } = await runTransaction(db, async (tx) => {
+    const { mine, next, rev, found } = await inTime(runTransaction(db, async (tx) => {
       const { base } = useStore.getState();
       const mine = shared(snapshot());
       const doc = await tx.get(saveRef(user.uid));
@@ -68,7 +73,7 @@ async function run(): Promise<boolean> {
         tx.set(saveRef(user.uid), { v: 1, rev, data: Bytes.fromUint8Array(bytes), updatedAt: serverTimestamp() });
       }
       return { mine, next, rev, found: !!theirs };
-    });
+    }));
     if (closing || auth.currentUser?.uid !== user.uid) return false;
     seen = rev;
     // Whatever was tapped while this was on its way is joined in, and goes up next.
@@ -79,7 +84,7 @@ async function run(): Promise<boolean> {
     return found;
   } catch (e) {
     const code = (e as { code?: string }).code ?? '';
-    const offline = !navigator.onLine || /offline|unavailable|deadline-exceeded/.test(code);
+    const offline = !navigator.onLine || /offline|unavailable|deadline-exceeded|slow/.test(code);
     useAccount.setState({ sync: offline ? 'offline' : 'error', problem: offline ? null : accountError(e) });
     clearTimeout(timer);
     timer = setTimeout(quietly, RETRY);
