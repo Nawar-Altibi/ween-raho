@@ -147,7 +147,8 @@ export function parseData(x: unknown): Data | null {
 
 export type SheetState = { type: 'spend'; id: string } | { type: 'bill'; id?: string } | { type: 'rate' };
 interface Ui {
-  sheet: SheetState | null;
+  /** `n` tells one opening from the next. */
+  sheet: (SheetState & { n: number }) | null;
   toast: { id: number; text: string; undo?: () => void } | null;
   /** The lines just written, drawn in once. */
   fresh: string[];
@@ -155,7 +156,8 @@ interface Ui {
   about: number;
 }
 export const useUi = create<Ui>()(() => ({ sheet: null, toast: null, fresh: [], about: 0 }));
-export const openSheet = (sheet: SheetState | null) => useUi.setState({ sheet });
+let opened = 0;
+export const openSheet = (sheet: SheetState | null) => useUi.setState({ sheet: sheet && { ...sheet, n: ++opened } });
 
 export function toast(text: string, undo?: () => void) {
   useUi.setState({ toast: { id: Date.now(), text, undo } });

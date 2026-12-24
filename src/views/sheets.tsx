@@ -98,8 +98,8 @@ export function Sheets() {
   const sheet = useUi((u) => u.sheet);
   const { spends, bills } = useStore();
   if (!sheet) return null;
-  if (sheet.type === 'rate') return <RateSheet />;
-  if (sheet.type === 'bill') return <BillSheet key={sheet.id ?? 'new'} bill={bills.find((b) => b.id === sheet.id)} />;
+  if (sheet.type === 'rate') return <RateSheet key={sheet.n} />;
+  if (sheet.type === 'bill') return <BillSheet key={sheet.n} bill={bills.find((b) => b.id === sheet.id)} />;
   const spend = spends.find((s) => s.id === sheet.id);
-  return spend ? <SpendSheet key={spend.id} spend={spend} /> : null;
+  return spend ? <SpendSheet key={sheet.n} spend={spend} /> : null;
 }

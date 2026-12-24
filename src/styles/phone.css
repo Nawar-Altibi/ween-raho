@@ -1,7 +1,7 @@
 /* On the phone the screen itself is the glass: its rim is the top edge, and the notebook lies under its round base. */
 @media (max-width: 999.98px) {
   :root {
-    --ground: #fdf3e1; --card: #fffefb; --near: #0c1710; --bar: var(--glass);
+    --ground: #fdf3e1; --card: #fffefb; --bar: var(--glass);
     --top: env(safe-area-inset-top); --lift: 0 1px 2px rgb(var(--shade) / 0.07), 0 8px 24px rgb(var(--shade) / 0.06);
   }
   [data-theme='dark'] { --ground: #0b1711; --card: #172a21; }
@@ -17,7 +17,7 @@
   .glass-in, .pour-in { padding: calc(var(--top) + 6px) 24px 26px; }
   .glass .bar, .pour .bar { color: inherit; margin-inline: -4px; }
   .glass .rate { color: inherit; padding-inline: 14px; margin-inline-end: -4px; border-radius: 22px; background: color-mix(in oklab, var(--page) 42%, transparent); }
-  [data-theme='dark'] .glass .rate { background: color-mix(in oklab, var(--foam), white 26%); }
+  [data-theme='dark'] .glass:not([data-state='over'], [data-state='out']) .rate { background: color-mix(in oklab, var(--foam), white 26%); }
   .glass .rate small { color: inherit; }
   .glass h1 { font-size: 30px; margin-block-start: 40px; }
   .figure { font-size: clamp(84px, 30vw, 132px); line-height: 1.12; column-gap: 10px; }
@@ -67,7 +67,8 @@
   .usual { flex-wrap: nowrap; margin: -4px calc(-1 * var(--edge)) -22px; padding: 4px var(--edge) 22px; overflow-x: auto; scrollbar-width: none; }
   .usual button { flex: none; background: var(--card); box-shadow: var(--lift); }
 
-  .day, .note, .plan > section:not(.pour), .where > li {
+  .where > li { background: var(--card); box-shadow: var(--lift); }
+  .day, .note, .plan > section:not(.pour) {
     margin-block-start: 14px; padding: 16px 18px 18px; border-radius: 26px; background: var(--card); box-shadow: var(--lift);
   }
   .day { padding-block-end: 6px; overflow: clip; }
@@ -88,14 +89,6 @@
   .note .number input { background: var(--card); }
   .more { text-align: center; }
 
-  .where { display: grid; gap: 8px; }
-  .where > li, .where > li + li { margin: 0; padding: 0; border: 0; overflow: clip; }
-  .where button { position: relative; isolation: isolate; padding: 12px 14px; gap: 0 12px; }
-  .where button:focus-visible { outline-offset: -3px; }
-  .where .chip { background: var(--c); color: var(--near); }
-  .where .stroke { grid-column: auto; position: absolute; z-index: -1; inset-block: 0; inset-inline-start: 0; block-size: 100%; border-radius: 0; background: var(--tint); transform-origin: right; animation: fill 600ms var(--out); }
-  .where .fixed button { min-block-size: 66px; }
-  .titles { margin: 4px 14px 14px; }
   .foot { padding-inline: 6px; }
   .part-title { margin-block: 34px -2px !important; padding-inline: 4px; }
   .empty { margin-block-start: 34px; text-align: center; }
@@ -212,7 +205,6 @@
   .dock::before { inline-size: 640px; margin-inline: auto; }
 }
 @keyframes pour { from { transform: translateY(100%); } }
-@keyframes fill { from { transform: scaleX(0); } }
 @keyframes pop { from { transform: scale(0.6); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .composer, .dock-row, .dock { transition: none; }

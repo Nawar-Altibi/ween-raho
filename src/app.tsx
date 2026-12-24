@@ -38,30 +38,40 @@ export function App() {
     return () => window.removeEventListener('hashchange', f);
   }, []);
   const go = (t: Tab) => { location.hash = t; };
-
-  if (!started) return <><main className="page alone"><Setup /></main><Toast /></>;
-
-  // Open on a laptop, today stays on the right page and the left page turns.
+  // On the laptop today never leaves: it has the glass and the right page, and only the left page turns.
   const left = tab === 'plan' ? 'plan' : 'month';
-  const tabs = wide ? TABS.slice(1) : TABS;
+  const far = useRef<HTMLElement>(null);
+  useEffect(() => { far.current?.scrollTo(0, 0); }, [left]);
+
   const nav = (
     <nav className="tabs" aria-label="صفحات الدفتر">
-      {tabs.map(([t, name, Icon]) => (
-        <a key={t} href={`#${t}`} aria-current={(wide ? left : tab) === t ? 'page' : undefined}><Icon aria-hidden strokeWidth={1.75} />{name}{t === 'plan' && <SyncMark />}</a>
+      {TABS.slice(wide ? 1 : 0).map(([t, name, Icon]) => (
+        <a key={t} href={`#${t}`} aria-current={(wide ? left : tab) === t ? 'page' : undefined}>
+          {!wide && <Icon aria-hidden strokeWidth={1.75} />}{name}{wide && t === 'month' && '؟'}{t === 'plan' && <SyncMark />}
+        </a>
       ))}
     </nav>
   );
-  return (
-    <div className={wide ? 'book open' : 'book'}>
-      {wide ? (
-        <>
-          <main className="page"><TodayPage go={go} /></main>
-          <section className="page" key={left} aria-label={left === 'plan' ? 'ميزانيتي' : 'وين راحوا'}>{left === 'plan' ? <Plan /> : <Month />}</section>
-        </>
-      ) : (
-        <main className="page" key={tab}>{tab === 'today' ? <TodayPage go={go} /> : tab === 'month' ? <Month /> : <Plan />}</main>
+  if (wide) return (
+    <div className="shop">
+      <i className="awning" aria-hidden />
+      <i className="counter" aria-hidden />
+      <main className="near">{started ? <TodayPage go={go} /> : <Setup />}</main>
+      {started && (
+        <section className="page far" ref={far} aria-label={left === 'plan' ? 'ميزانيتي' : 'وين راحوا'}>
+          {nav}
+          {left === 'plan' ? <Plan /> : <Month />}
+        </section>
       )}
-      {wide ? nav : <Dock here={tab === 'today'}>{nav}</Dock>}
+      <Sheets />
+      <Toast />
+    </div>
+  );
+  if (!started) return <><main className="page alone"><Setup /></main><Toast /></>;
+  return (
+    <div className="book">
+      <main className="page" key={tab}>{tab === 'today' ? <TodayPage go={go} /> : tab === 'month' ? <Month /> : <Plan />}</main>
+      <Dock here={tab === 'today'}>{nav}</Dock>
       <Sheets />
       <Toast />
     </div>

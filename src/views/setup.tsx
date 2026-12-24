@@ -50,7 +50,14 @@ export function Setup() {
     window.scrollTo(0, 0);
   };
 
-  return (
+  const glass = (
+    <Glass level={ready ? 1 : 0} aria-live="polite">
+      {ready
+        ? <p>فيك تصرف اليوم <b>{money((pot / left) * rate!, 'syp')}</b></p>
+        : <p>اكتب دخلك وسعر الدولار، وبتنعبّى الكاسة بالمبلغ اللي فيك تصرفه اليوم.</p>}
+    </Glass>
+  );
+  const form = (
     <form className="setup" onSubmit={(e) => { e.preventDefault(); start(); }}>
       <header><h1>وين راحوا؟</h1><p>دفتر صغير لمصروفك. عبّي هالسطور مرة وحدة، وبعدها بس اكتب شو صرفت.</p></header>
 
@@ -90,15 +97,13 @@ export function Setup() {
       {!!income && !!rate && month <= 0 && <p className="late" role="alert">الفواتير والتوفير أكتر من دخلك. خفف واحد منهم.</p>}
 
       <div className="setup-end">
-        <Glass level={ready ? 1 : 0} aria-live="polite">
-          {ready
-            ? <p>فيك تصرف اليوم <b>{money((pot / left) * rate!, 'syp')}</b></p>
-            : <p>اكتب دخلك وسعر الدولار، وبتنعبّى الكاسة بالمبلغ اللي فيك تصرفه اليوم.</p>}
-        </Glass>
+        {!wide && glass}
         <button type="submit" className="btn big" disabled={!ready}>افتح الدفتر</button>
       </div>
 
       {CAN_SIGN_IN && <FirstSignIn />}
     </form>
   );
+  // On the laptop the glass on the counter fills up while the page beside it is filled in.
+  return wide ? <><div className="stand">{glass}</div><div className="page">{form}</div></> : form;
 }

@@ -7,6 +7,7 @@ import { flushSync } from 'react-dom';
 import type { CatId, Cur, ISO } from './types';
 import { CATS, CAT_IDS } from './lib/cats';
 import { EASE, knock, still, useDrag, useTilt } from './drag';
+import { cup, Tumbler } from './glass';
 import { todayISO } from './lib/dates';
 import { fig, num, readNumber, type Cash } from './lib/money';
 import { useStore, useUi } from './store';
@@ -74,13 +75,16 @@ export function CatGrid({ value, onPick }: { value: CatId; onPick: (c: CatId) =>
 
 let poured = false; // the glass fills once, when the app opens
 const down = (level: number) => (level > 0 ? `translateY(${(1 - level) * 100}%)` : 'translateY(calc(100% + 24px))');
+interface GlassProps extends HTMLAttributes<HTMLElement> { level: number; from?: number; label?: string; children: ReactNode }
 /** Today's money as a glass of juice: it stands as high as what is left, and moves when a line is written.
     `from` is where it stood before the line being typed, and shows what the line would take. */
-export function Glass({ level, from, label, children, ...rest }: { level: number; from?: number; label?: string; children: ReactNode } & HTMLAttributes<HTMLElement>) {
+export const Glass = (props: GlassProps) => (useWide() ? <Tumbler {...props} /> : <Screenful {...props} />);
+
+/** On a phone the screen itself is the glass. */
+function Screenful({ level, from, label, children, ...rest }: GlassProps) {
   const [at, set] = useState(poured ? level : 0);
   const ref = useRef<HTMLElement>(null);
-  const wide = useWide();
-  useTilt(ref, !wide);
+  useTilt(ref);
   useEffect(() => { poured = true; const f = requestAnimationFrame(() => set(level)); return () => cancelAnimationFrame(f); }, [level]);
   return (
     <section {...rest} ref={ref} className="glass">
@@ -94,16 +98,34 @@ export function Glass({ level, from, label, children, ...rest }: { level: number
 }
 
 export interface Layer { g: string; name: string; usd: number; price: string }
-/** The same glass poured in layers, as wide as the phone: the more a thing took, the deeper it stands. */
+const CUP = 148; // how wide the laptop's glass of layers is, and how much of it stands over the juice
+const NECK = 46;
+/** The same glass poured in layers: the more a thing took, the deeper it stands.
+    On a phone it is as wide as the screen; on the laptop it stands beside its names, and each layer's edge runs on to be their line. */
 export function Pour({ layers, label, children, ...rest }: { layers: Layer[]; label: string; children: ReactNode } & HTMLAttributes<HTMLElement>) {
+  const wide = useWide();
   const all = layers.reduce((t, l) => t + l.usd, 0);
+  // Poured once. A layer that changes places later does not go through it again.
+  const [fresh, setFresh] = useState(true);
+  useEffect(() => { const t = setTimeout(() => setFresh(false), 1200); return () => clearTimeout(t); }, []);
+  const tall = Math.max(wide ? 220 : 186, layers.length * 44);
+  const lean = 10;
   return (
-    <section {...rest} className="pour">
+    <section {...rest} className={wide ? 'pour stands' : 'pour'}>
       <div className="pour-in">{children}</div>
-      {all > 0 && (
-        <ul className="pour-layers" aria-label={label} style={{ blockSize: Math.max(186, layers.length * 44) }}>
-          {layers.map((l) => <li key={l.g} data-g={l.g} style={{ flexGrow: (l.usd / all) * 100 }}><span>{l.name}</span><b>{l.price}</b></li>)}
-        </ul>
+      {(wide || all > 0) && (
+        <div className="pour-glass" style={{ minBlockSize: wide ? tall : undefined }}>
+          {wide && (
+            <svg aria-hidden style={{ inlineSize: CUP + 24, blockSize: tall + NECK + 58 }} viewBox={`-12 ${-NECK - 44} ${CUP + 24} ${tall + NECK + 58}`}>
+              <path className="straw" d={`M${CUP * 0.42} ${tall - 20}L18 ${-NECK - 34}`} />
+              <path className="shell" d={cup(-7, -NECK, CUP + 14, tall + NECK + 13, lean, 34)} />
+              <path className="air" d={cup(0, -NECK, CUP, tall + NECK, lean, 26)} />
+            </svg>
+          )}
+          {all > 0 && <ul className="pour-layers" aria-label={label} data-new={fresh || undefined} style={{ blockSize: tall, clipPath: wide ? `path('M${CUP} -40H4000V${tall + 40}H${CUP}Z${cup(0, -NECK, CUP, tall + NECK, lean, 26)}')` : undefined }}>
+            {layers.map((l) => <li key={l.g} data-g={l.g} style={{ flexGrow: (l.usd / all) * 100 }}>{wide && <i aria-hidden />}<span>{l.name}</span><b>{l.price}</b></li>)}
+          </ul>}
+        </div>
       )}
     </section>
   );
@@ -212,6 +234,8 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
   const id = useId();
   useEffect(() => { const d = ref.current!; if (!d.open) d.showModal(); }, []);
   const close = () => ref.current?.close();
+  const leaving = useRef(0);
+  useEffect(() => () => clearTimeout(leaving.current), []); // or it would take the next sheet with it
   // On a phone the sheet is pulled down by its head, and goes on from where the finger left it.
   const drag = useDrag({
     can: (axis, way) => axis === 'y' && way === 1 && !matchMedia('(min-width: 640px)').matches,
@@ -227,7 +251,7 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
   return (
     <dialog
       ref={ref} className="sheet" aria-labelledby={id}
-      onClose={() => setTimeout(onClose, 220)} // lets the way out play
+      onClose={() => { leaving.current = window.setTimeout(onClose, 220); }} // lets the way out play
       onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}
     >
       <div className="sheet-in">

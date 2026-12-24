@@ -34,10 +34,7 @@ function Budget() {
   const rows = (
     <section>
       <Line label="دخلك بالشهر"><NumberInput value={income} onChange={(n) => n && data.setSettings({ income: n })} cur="usd" /></Line>
-      {wide && <div className="line"><span className="line-label">ناقص الفواتير الثابتة</span><i className="dots" aria-hidden /><b className="price">{money(b.bills, 'usd')}</b></div>}
-      <Line label={wide ? 'ناقص اللي بدك توفره' : 'بدك توفر منه'}><NumberInput value={save} onChange={(n) => data.setSettings({ save: n ?? 0 })} cur="usd" placeholder={num(0)} /></Line>
-      {wide && <div className="line total" data-bad={usual <= 0 || undefined}><span className="line-label">بيضل لمصروفك</span><b className="price">{money(usual, 'usd')}</b></div>}
-      {wide && note}
+      <Line label="بدك توفر منه"><NumberInput value={save} onChange={(n) => data.setSettings({ save: n ?? 0 })} cur="usd" placeholder={num(0)} /></Line>
       <Line label="بتقبض يوم" hint="منه بيبلش شهرك"><Payday value={data.settings.payday} onChange={(payday) => data.setSettings({ payday })} /></Line>
 
       {b.byHand ? (
@@ -53,8 +50,7 @@ function Budget() {
       ) : <button type="button" className="link" onClick={() => setOther(true)}>دخلك هالشهر غير العادة؟</button>}
     </section>
   );
-  if (wide) return rows;
-  // On a phone the sum is poured into the glass: what is drunk on top, what is promised under it.
+  // The sum is poured into the glass: what is drunk on top, what is promised under it.
   const layers = usual <= 0 ? [] : [
     { g: 'food', name: 'مصروفك', usd: usual, price: money(usual, 'usd') },
     { g: 'home', name: 'توفيرك', usd: save, price: money(save, 'usd') },
@@ -63,7 +59,7 @@ function Budget() {
   return (
     <>
       <Pour layers={layers} label="دخلك وين بيروح" data-state={usual <= 0 ? 'out' : undefined}>
-        <header className="bar"><h1>ميزانيتي</h1></header>
+        {!wide && <header className="bar"><h1>ميزانيتي</h1></header>}
         <p className="lead">بيضل لمصروفك</p>
         <p className="figure small">{num(usual, usual < 100 ? 2 : 0)} <small>$ بالشهر</small></p>
         {note}
@@ -86,7 +82,7 @@ function BillRow({ bill }: { bill: Bill }) {
       </button>
       {paid.length
         ? <button type="button" className="stamp" onClick={() => openSheet({ type: 'spend', id: paid[0].id })} aria-label={`اندفعت ${bill.name}. عدّل الدفعة`}>اندفعت</button>
-        : <button type="button" className="btn quiet small" onClick={pay} aria-label={`سجّل دفع ${bill.name}`}>ادفعها</button>}
+        : <button type="button" className="btn quiet small" onClick={pay}>ادفعها<span className="sr">: {bill.name}</span></button>}
     </li>
   );
 }
@@ -149,10 +145,8 @@ function Files() {
 
 export function Plan() {
   const { bills, settings, setSettings } = useStore();
-  const wide = useWide();
   return (
     <div className="plan">
-      {wide && <header className="bar"><h1>ميزانيتي</h1></header>}
       <Budget />
       <section>
         <h2>الفواتير الثابتة</h2>

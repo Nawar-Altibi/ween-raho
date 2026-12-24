@@ -69,9 +69,9 @@ export function useKeyboard(box: RefObject<HTMLElement | null>, on: boolean) {
 }
 
 /** Tilt the phone and the juice stays level, as it would in the hand. Safari sends nothing without asking first, so there it holds still. */
-export function useTilt(box: RefObject<HTMLElement | null>, on: boolean) {
+export function useTilt(box: RefObject<HTMLElement | null>) {
   useEffect(() => {
-    if (!on || still()) return;
+    if (still()) return;
     let at = 0;
     let frame = 0;
     const lean = (e: DeviceOrientationEvent) => {
@@ -84,5 +84,5 @@ export function useTilt(box: RefObject<HTMLElement | null>, on: boolean) {
     };
     window.addEventListener('deviceorientation', lean);
     return () => { window.removeEventListener('deviceorientation', lean); cancelAnimationFrame(frame); };
-  }, [box, on]);
+  }, [box]);
 }

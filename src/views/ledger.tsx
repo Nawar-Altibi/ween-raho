@@ -18,8 +18,15 @@ export function SpendRow({ s, fresh }: { s: Spend; fresh?: boolean }) {
       <span className="price">{exact(s.amount, s.cur)}</span>
     </button>
   );
-  return wide ? <li className={cls}>{line}</li> : <Slide id={s.id} className={cls}>{line}</Slide>;
+  if (!wide) return <Slide id={s.id} className={cls}>{line}</Slide>;
+  return (
+    <li className={cls}>
+      {line}
+      <button type="button" className="icon-btn bin" aria-label={`امحي ${s.title || CATS[s.cat]}`} onClick={() => rub(s.id)}><Trash2 aria-hidden /></button>
+    </li>
+  );
 }
+const rub = (id: string) => undoable('انمحى السطر', () => useStore.getState().removeSpend(id));
 
 /** On a phone a line slides right under the finger and is rubbed out. It can be taken back. */
 function Slide({ id, className, children }: { id: string; className: string; children: ReactNode }) {
@@ -40,12 +47,11 @@ function Slide({ id, className, children }: { id: string; className: string; chi
       const go = far.current || (d > 40 && v > 0.6);
       far.current = false;
       el.style.transform = '';
-      const rub = () => undoable('انمحى السطر', () => useStore.getState().removeSpend(id));
       if (!go) { el.animate([{ transform: from }, { transform: 'none' }], { duration: still() ? 0 : 280, easing: EASE }); li.current!.removeAttribute('data-ready'); return; }
-      if (still()) { rub(); return; }
+      if (still()) { rub(id); return; }
       const h = li.current!.offsetHeight;
       el.animate([{ transform: from }, { transform: 'translateX(110%)' }], { duration: 220, easing: EASE, fill: 'forwards' });
-      li.current!.animate([{ height: `${h}px` }, { height: '0px' }], { duration: 220, delay: 60, easing: EASE, fill: 'forwards' }).onfinish = rub;
+      li.current!.animate([{ height: `${h}px` }, { height: '0px' }], { duration: 220, delay: 60, easing: EASE, fill: 'forwards' }).onfinish = () => rub(id);
     },
   });
   return (

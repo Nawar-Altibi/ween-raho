@@ -3,6 +3,7 @@ import '@fontsource/aref-ruqaa/arabic-700.css';
 import '@fontsource/aref-ruqaa/latin-700.css';
 import './styles/app.css';
 import './styles/phone.css';
+import './styles/desk.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { startCloud } from './account';

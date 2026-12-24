@@ -12,7 +12,6 @@ import { Day, groupDays } from './ledger';
 /** What may still be spent today, standing in its glass. On a phone the glass is the top of the screen, with `bar` inside its rim. */
 function Share({ go, bar }: { go: (t: Tab) => void; bar?: ReactNode }) {
   const data = useStore();
-  const wide = useWide();
   const typed = useUi((u) => u.about);
   const { show } = data.settings;
   const both = useBoth();
@@ -25,8 +24,8 @@ function Share({ go, bar }: { go: (t: Tab) => void; bar?: ReactNode }) {
   const usd = t.state === 'out' ? Math.max(0, -t.monthLeft) : Math.abs(t.left);
   const title = { ok: 'فيك تصرف اليوم', over: 'زدت اليوم', out: 'خلص مصروف الشهر' }[t.state];
   const ratio = t.state === 'ok' ? Math.min(1, t.share > 0 ? t.left / t.share : 0) : 1;
-  // While a line is being typed on the phone, the glass already stands where it would leave it.
-  const about = wide || t.state !== 'ok' ? 0 : typed;
+  // While a line is being typed, the glass already stands where it would leave it.
+  const about = t.state !== 'ok' ? 0 : typed;
   const after = t.left - about;
   const value = both(usd)[show];
   return (
@@ -36,9 +35,10 @@ function Share({ go, bar }: { go: (t: Tab) => void; bar?: ReactNode }) {
     >
       {bar}
       <h1>{title}</h1>
-      <button type="button" className={fig(value, show).length > 7 ? 'figure long' : 'figure'} onClick={() => data.setSettings({ show: other })} aria-label={`${say(usd)}. اعرض الأرقام ${other === 'usd' ? 'بالدولار' : 'بالليرة'}`}>
+      <button type="button" className={fig(value, show).length > 7 ? 'figure long' : 'figure'} onClick={() => data.setSettings({ show: other })}>
         <Rolling value={value} cur={show} /> <small>{CUR[show]}</small>
         <em>{money(both(usd)[other], other)}</em>
+        <span className="sr">اعرض الأرقام {other === 'usd' ? 'بالدولار' : 'بالليرة'}</span>
       </button>
       {t.state === 'out' ? (
         <p>زايد عليه هالقد، وباقي {daysWord(t.days)} لآخر الشهر. <button type="button" className="link" onClick={() => go('plan')}>عدّل ميزانيتك</button></p>
@@ -105,9 +105,9 @@ export function TodayPage({ go }: { go: (t: Tab) => void }) {
   const seen = useMemo(() => insight(data, today), [data.spends, data.settings.payday, today]);
 
   const bar = <header className="bar"><time dateTime={today}>{fullDay(today)}</time><RateButton today={today} /></header>;
-  return (
+  const page = (
     <>
-      {wide ? <>{bar}<Share go={go} /><Entry today={today} /></> : <><Share go={go} bar={bar} /><Usual today={today} /></>}
+      {wide ? <Entry today={today} /> : <Usual today={today} />}
       <CloseMonth today={today} />
       <Day date={today} today={today} rows={now} fresh={fresh} empty="اللي بتسجله اليوم بيطلع هون." />
       <section className="note">
@@ -118,4 +118,7 @@ export function TodayPage({ go }: { go: (t: Tab) => void }) {
       {data.spends.length > 0 && <p className="more"><button type="button" className="link" onClick={() => go('month')}>شوف كل حركات الشهر</button></p>}
     </>
   );
+  return wide
+    ? <><div className="stand">{bar}<Share go={go} /></div><div className="page">{page}</div></>
+    : <><Share go={go} bar={bar} />{page}</>;
 }

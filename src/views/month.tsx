@@ -10,17 +10,6 @@ import { useStore } from '../store';
 import { CatIcon, Flick, groupOf, Pour, useToday, useWide } from '../ui';
 import { Day, groupDays } from './ledger';
 
-/** The month as a layered glass, one layer for each colour, the biggest at the bottom. */
-function Layers({ list }: { list: { cat: CatId; all: { usd: number } }[] }) {
-  const groups = new Map<string, number>();
-  for (const { cat, all } of list) groups.set(groupOf(cat), (groups.get(groupOf(cat)) ?? 0) + all.usd);
-  return (
-    <div className="layers" aria-hidden>
-      {[...groups].sort((a, b) => a[1] - b[1]).map(([g, usd]) => <i key={g} data-g={g} style={{ flexGrow: usd }} />)}
-    </div>
-  );
-}
-
 /** What each colour of the glass is made of. */
 const GROUP: Record<string, string> = { food: 'أكل وقهوة', home: 'البيت', road: 'مواصلات', self: 'صحة ولبس', people: 'أهل وتسلية', other: 'غير شي' };
 function pour(list: { cat: CatId; all: { usd: number; syp: number } }[], show: 'usd' | 'syp') {
@@ -85,7 +74,7 @@ export function Month() {
   const can = (n: 1 | -1) => (n === 1 ? back < 0 : p.start > first);
   const bar = (
     <header className="bar">
-      <h1>وين راحوا؟</h1>
+      {!wide && <h1>وين راحوا؟</h1>}
       <div className="pager">
         <button type="button" className="icon-btn" aria-label="الشهر السابق" disabled={!can(-1)} onClick={() => setBack(back - 1)}><ChevronRight aria-hidden /></button>
         <span aria-live="polite">{periodName(p, today)}</span>
@@ -98,15 +87,14 @@ export function Month() {
     ? `${money(spent[show], show)} مصروفك، و${money(sum(bills)[show], show)} فواتير ثابتة.`
     : `بـ${daysWord(elapsed)}.`}</p>;
 
+  const none = <section className="empty"><h2>لسا ما في شي مكتوب</h2><p>سجّل أول مصروف من صفحة «اليوم»، وبتشوف هون وين عم يروحوا.</p></section>;
+  const glass = <Pour key={wide ? p.key : ''} layers={pour(list, show)} label="مصروفك">{bar}{rows.length > 0 ? <>{figure}{split}</> : wide && none}</Pour>;
   return (
     <>
-      {wide ? bar : <Flick can={can} onMove={(n) => setBack(back + n)}><Pour layers={pour(list, show)} label="مصروفك">{bar}{rows.length > 0 && <>{figure}{split}</>}</Pour></Flick>}
+      {wide ? glass : <Flick can={can} onMove={(n) => setBack(back + n)}>{glass}</Flick>}
 
-      {rows.length === 0 ? (
-        <section className="empty"><h2>لسا ما في شي مكتوب</h2><p>سجّل أول مصروف من صفحة «اليوم»، وبتشوف هون وين عم يروحوا.</p></section>
-      ) : (
+      {rows.length === 0 ? !wide && none : (
         <>
-          {wide && <section className="sum"><div>{figure}{split}</div>{list.length > 0 && <Layers list={list} />}</section>}
           <ul className="where">
             {list.map(({ cat, rows: r, all }) => {
               const c = change(cat);

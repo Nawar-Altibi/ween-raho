@@ -1,0 +1,182 @@
+/* On the laptop the window is the shop itself: an awning over the top, a counter along the foot,
+   the day's glass standing on it, and the notebook lying open beside it. */
+@media (min-width: 1000px) {
+  :root {
+    --leaf: #00592e; --cloth: #fffefb; --shell: #fffaf0; --air: #fff0cf; --slab: #fff9ec; --side: 34px; --bar: var(--leaf);
+    --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 14' preserveAspectRatio='none'%3E%3Cpath d='M0 7C30 7 45 0 90 0s60 14 90 7v7H0z'/%3E%3C/svg%3E");
+  }
+  [data-theme='dark'] { --leaf: #0f3520; --cloth: #1a4a2e; --shell: rgb(255 232 190 / 0.2); --air: var(--glass); --slab: #20382b; }
+  html, body { background: var(--cover); }
+
+  .shop {
+    position: relative; isolation: isolate; display: grid; grid-template: minmax(0, 1fr) / minmax(360px, 31fr) 34.5fr 34.5fr; block-size: 100dvh; overflow: clip;
+    padding: 64px max(30px, calc((100vw - 1680px) / 2)) 0;
+  }
+  .near { grid-area: 1 / 1 / auto / span 2; display: grid; grid-template: minmax(0, 1fr) / subgrid; min-block-size: 0; }
+  /* The first page: one wide sheet until there is something to put on the other. */
+  .shop:not(:has(.far)) .near { grid-column: 1 / -1; }
+  .shop:not(:has(.far)) .page { grid-column: 2 / -1; border-radius: 30px 30px 0 0; background: var(--page); }
+  .setup { max-inline-size: 620px; margin-inline: auto; }
+  .setup h1 { font-size: 64px; }
+  .stand > .glass:first-child .glass-in { font-size: 20px; }
+  .stand > .glass:first-child b { display: block; font: 700 clamp(60px, 22cqi, 96px)/1.2 var(--hand); }
+
+  .awning { position: absolute; z-index: 3; inset: 0 0 auto; block-size: 46px; filter: drop-shadow(0 7px 8px rgb(var(--shade) / 0.2)); pointer-events: none; }
+  .awning::before {
+    content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(0 0 0 / 0.16), transparent 12px), repeating-linear-gradient(90deg, var(--leaf) 0 54px, var(--cloth) 54px 108px);
+    mask: radial-gradient(27px 18px at 27px 27px, #000 97%, transparent) 0 0 / 54px 100%, linear-gradient(#000 0 0) 0 0 / 100% 27px no-repeat;
+  }
+  .counter { position: absolute; z-index: -2; inset: auto 0 0; block-size: 84px; background: linear-gradient(var(--slab) 38px, rgb(var(--shade) / 0.2) 38px 41px, var(--leaf) 41px); }
+
+  /* ---------- the glass on the counter ---------- */
+
+  .stand { position: relative; display: flex; flex-direction: column; min-block-size: 0; padding: 4px 6px 62px 40px; }
+  .stand .bar { display: contents; }
+  .stand time { font: 700 27px/1.4 var(--hand); color: var(--green); }
+  .stand .rate {
+    position: absolute; z-index: 2; inset-inline-end: 18px; inset-block-end: 26px; padding-inline: 16px; rotate: -5deg; color: var(--text); background: var(--page); border-radius: 9px;
+    box-shadow: 0 12px 16px -8px rgb(var(--shade) / 0.5), 0 1px 3px rgb(var(--shade) / 0.2); transition: rotate 260ms var(--out), translate 260ms var(--out);
+  }
+  .tumbler { container-type: size; flex: 1; min-block-size: 0; margin: auto 0 0; max-block-size: 760px; overflow: visible; background: none; border-radius: 0; }
+  .tumbler > svg { position: absolute; z-index: -1; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; }
+  .shell { fill: var(--shell); stroke: var(--shell); stroke-width: 6; stroke-linejoin: round; }
+  .air { fill: var(--air); }
+  .wet { fill: var(--juice); fill-opacity: 0.93; }
+  .foam { fill: var(--foam); }
+  .sip { fill: var(--juice); opacity: 0.42; }
+  .straw-a { fill: var(--cloth); }
+  .straw-b { fill: var(--leaf); }
+  .ice rect { fill: rgb(255 255 255 / 0.62); }
+  .ice path { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; }
+  .foot { fill: none; stroke: var(--juice); stroke-width: 7; stroke-linecap: round; opacity: calc(0.45 * var(--lit)); }
+  .shine { fill: none; stroke: #fff; stroke-width: 8; stroke-linecap: round; opacity: 0.55; }
+  .skin { fill: #f0901c; } .flesh { fill: #ffc65c; } .pit { fill: #e08a1a; }
+  .leaf { fill: #3f9157; } .vein { fill: none; stroke: #00592e; stroke-width: 2.4; stroke-linecap: round; }
+  .cut { fill: var(--shell); }
+  .tumbler .glass-in { position: absolute; inset: var(--rim-at) 0 24px; display: flex; flex-direction: column; justify-content: center; padding: 26px 46px 12px 18cqi; }
+  .tumbler h1 { font-size: 34px; }
+  .tumbler .figure { font-size: clamp(56px, min(30cqi, 25cqb), 132px); line-height: 1.12; column-gap: 10px; }
+  .tumbler .figure.long { font-size: clamp(48px, min(22cqi, 20cqb), 100px); }
+  .tumbler .figure small { font-size: 30px; }
+  .tumbler .figure em { margin: 0; flex: 1 0 50%; } /* always under the figure, beside its unit when that had to move down too */
+  .tumbler p { display: grid; align-content: start; justify-content: start; gap: 4px; margin-block-start: 18px; min-block-size: 56px; }
+  .tumbler .after { display: block; font-size: 18px; animation: rise 220ms var(--out); }
+  /* The light that comes through the juice, lying on the counter. It goes with the juice. */
+  .tumbler::before, .tumbler::after { content: ''; position: absolute; z-index: -2; border-radius: 50%; }
+  .tumbler::before { inset: auto 4% -13px; block-size: 26px; background: rgb(var(--shade) / 0.32); filter: blur(9px); }
+  .tumbler:is([data-state='over'], [data-state='out']) { --air: var(--empty); background: none; }
+  .tumbler::after { inset: auto -7% -20px 0; block-size: 34px; background: var(--juice); opacity: calc(var(--lit) * 0.75); filter: blur(12px); transition: opacity 700ms; }
+
+  [data-theme='dark'] .tumbler::before {
+    z-index: -3; inset: -22% -42% -8%; block-size: auto; border-radius: 0; filter: none; opacity: var(--lit); transition: opacity 700ms; pointer-events: none;
+    background: radial-gradient(closest-side, rgb(244 169 50 / 0.4), rgb(244 169 50 / 0.12) 58%, transparent);
+  }
+
+  /* ---------- the notebook ---------- */
+
+  .shop::after { content: ''; grid-area: 1 / 2 / auto / -1; z-index: -1; border-radius: 30px 30px 0 0; box-shadow: 0 30px 70px rgb(var(--shade) / 0.24), 0 4px 14px rgb(var(--shade) / 0.1); }
+  .shop .page { min-block-size: 0; max-inline-size: none; inline-size: 100%; margin: 0; overflow: hidden auto; overscroll-behavior: contain; padding: 26px var(--side) 56px; }
+  .near .page { border-start-start-radius: 30px; background: linear-gradient(to right, rgb(var(--shade) / 0.075), rgb(var(--shade) / 0.02) 14px, transparent 40px) var(--page); }
+  .shop .far { grid-area: 1 / 3; margin-inline-start: -1px; border-start-end-radius: 30px; background: linear-gradient(to left, rgb(var(--shade) / 0.075), rgb(var(--shade) / 0.02) 14px, transparent 40px) var(--page); }
+
+  .far .tabs { position: static; justify-content: start; gap: 30px; padding: 0; background: none; box-shadow: none; }
+  .far .tabs a { flex: none; isolation: isolate; flex-direction: row; min-block-size: 50px; font: 700 31px/1.3 var(--hand); color: var(--soft); border-radius: 0; background: none; }
+  .far .tabs [aria-current] { color: var(--text); }
+  .far .tabs a::after {
+    content: ''; position: absolute; z-index: -1; inset: auto -6px 3px; block-size: 15px; background: var(--juice); border-radius: 0 0 6px 6px; mask: var(--wave) 0 0 / 90px 100% repeat-x;
+    transform: scaleX(0); transition: transform 320ms var(--out);
+  }
+  .far .tabs a:first-child::after { transform-origin: left; }
+  .far .tabs a:last-child::after { transform-origin: right; }
+  .far .tabs [aria-current]::after { transform: none; }
+
+  /* ---------- the month, poured in layers beside its names ---------- */
+
+  .stands { position: relative; margin-block-end: 26px; }
+  .stands .bar { min-block-size: 44px; margin-block-start: 6px; }
+  .stands .pager { margin-inline-start: -12px; font-weight: 500; }
+  .stands .figure.small { font-size: 64px; line-height: 1.15; }
+  .stands :is(.muted, .late) { max-inline-size: calc(100% - 176px); text-wrap: balance; }
+  .stands[data-state='out'] { background: none; }
+  .stands[data-state='out'] :is(.figure, .lead) { color: var(--red); }
+  .stands .lead { margin-block: 14px -10px; font: 700 24px/1.3 var(--hand); }
+  .pour-glass { position: relative; margin-block-start: 14px; }
+  .pour-glass > svg { position: absolute; z-index: -1; inset-block-end: -14px; left: -12px; overflow: visible; }
+  .stands { isolation: isolate; }
+  .stands .shell { fill: color-mix(in oklab, var(--field), var(--rule) 40%); stroke: color-mix(in oklab, var(--field), var(--rule) 40%); stroke-width: 5; }
+  .stands .air { fill: color-mix(in oklab, var(--field), var(--page) 55%); }
+  .stands[data-state='out'] .air { fill: var(--empty); }
+  .stands .straw { fill: none; stroke: var(--home); stroke-width: 9; stroke-linecap: round; }
+  .pour-layers { display: flex; flex-direction: column; }
+  .pour-layers li { position: relative; flex: 1 1 0; min-block-size: 38px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-inline-end: 168px; font-size: 15px; }
+  .pour-layers li::before { content: ''; position: absolute; inset: 0 0 auto 160px; block-size: 1px; background: var(--rule); }
+  .pour-layers li:last-child::after { content: ''; position: absolute; inset: auto 0 0 160px; block-size: 1px; background: var(--rule); }
+  .pour-layers b { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pour-layers i { position: absolute; inset-block: 0; left: 0; inline-size: 148px; background: var(--c); }
+  .pour-layers i::before { content: ''; position: absolute; inset-inline: 0; inset-block-end: calc(100% - 1px); block-size: 9px; background: var(--c); mask: var(--wave) 0 0 / 150px 9px repeat-x; }
+  .pour-layers li:nth-child(even) i::before { mask-position: 70px 0; }
+  /* Poured one over the other when the page opens. When a figure in the plan changes, they move to their new depth. */
+  .pour-layers li { transition: flex-grow 500ms var(--out); }
+  .pour-layers i { transition: opacity 180ms; }
+  .pour-layers[data-new] i { animation: well 760ms var(--drawer) both; }
+  .pour-layers[data-new] li:nth-last-child(2) i { animation-delay: 70ms; }
+  .pour-layers[data-new] li:nth-last-child(3) i { animation-delay: 140ms; }
+  .pour-layers[data-new] li:nth-last-child(4) i { animation-delay: 210ms; }
+  .pour-layers[data-new] li:nth-last-child(n + 5) i { animation-delay: 280ms; }
+  @media (hover: hover) and (pointer: fine) {
+    .pour-layers li:hover i::before { animation: ripple 1400ms var(--out); }
+    /* A layer and what it is made of point at each other. */
+    .far:has(.pour-layers li:hover) .pour-layers li:not(:hover) i { opacity: 0.32; }
+    .far:has(.where [data-g='food']:hover) .pour-layers li:not([data-g='food']) i, .far:has(.where [data-g='road']:hover) .pour-layers li:not([data-g='road']) i,
+    .far:has(.where [data-g='home']:hover) .pour-layers li:not([data-g='home']) i, .far:has(.where [data-g='self']:hover) .pour-layers li:not([data-g='self']) i,
+    .far:has(.where [data-g='people']:hover) .pour-layers li:not([data-g='people']) i, .far:has(.where li[data-g='other']:hover) .pour-layers li:not([data-g='other']) i { opacity: 0.32; }
+    .far:has(.pour-layers [data-g='food']:hover) .where > li:not([data-g='food']), .far:has(.pour-layers [data-g='road']:hover) .where > li:not([data-g='road']),
+    .far:has(.pour-layers [data-g='home']:hover) .where > li:not([data-g='home']), .far:has(.pour-layers [data-g='self']:hover) .where > li:not([data-g='self']),
+    .far:has(.pour-layers [data-g='people']:hover) .where > li:not([data-g='people']), .far:has(.pour-layers [data-g='other']:hover) .where > li:not([data-g='other']) { opacity: 0.42; }
+  }
+  .where > li { background: color-mix(in oklab, var(--field) 42%, var(--page)); transition: opacity 180ms; }
+
+  .far .where, .far .plan > section:not(.pour) { animation: rise 340ms var(--out); }
+  .stands .empty { margin: 22px 0 0; padding-inline-end: 176px; }
+
+  /* ---------- lines ---------- */
+
+  .entry-top label { font: 700 29px/1.3 var(--hand); }
+  .entry-line { gap: 0; padding: 5px; border: 2px solid var(--accent); border-radius: 32px; background: var(--field); transition: background 180ms, box-shadow 180ms; }
+  .entry-line:focus-within { background: var(--page); box-shadow: 0 0 0 4px color-mix(in oklab, var(--juice) 55%, transparent); }
+  .entry-line input { block-size: 48px; padding-inline: 18px 12px; border: 0; }
+  .entry-line input:focus { outline: 0; }
+  .entry-line .btn { block-size: 48px; min-block-size: 0; border-radius: 24px; }
+  .entry-line .btn:disabled { opacity: 1; color: var(--soft); background: transparent; }
+  .note { background: color-mix(in oklab, var(--home) 13%, var(--page)); }
+
+  .entry { position: relative; }
+  .bin { position: absolute; inset-inline-end: -34px; inset-block-start: 8px; inline-size: 34px; color: var(--soft); opacity: 0; transition: opacity 140ms, color 140ms; }
+  .entry:hover .bin, .bin:focus-visible { opacity: 1; }
+  .bin:hover { color: var(--red); }
+  .bin svg { inline-size: 18px; block-size: 18px; }
+}
+/* A narrower window has no room for three: the glass is a short one on a shelf, over today's page. */
+@media (min-width: 1000px) and (max-width: 1219.98px) {
+  .shop:has(.far) {
+    grid-template-columns: 1fr 1fr; column-gap: 22px; padding-inline: 24px;
+    &::after, .counter { display: none; }
+    .near { grid-column: 1; display: flex; flex-direction: column; gap: 18px; }
+    .far { grid-area: 1 / 2; margin: 0; }
+    .page { flex: 1; border-radius: 30px 30px 0 0; background: var(--page); box-shadow: 0 20px 50px rgb(var(--shade) / 0.2); padding-inline: 28px; }
+    .bin { inset-inline-end: -28px; inline-size: 28px; }
+    .stand { flex: none; block-size: clamp(286px, 43dvh, 312px); padding: 0 6px 12px 40px; }
+    .stand::after { content: ''; position: absolute; z-index: -1; inset: auto 0 0; block-size: 15px; border-radius: 8px; background: var(--leaf); box-shadow: 0 10px 18px rgb(var(--shade) / 0.24); }
+    .stand time { padding-inline-start: 74px; font-size: 23px; }
+    .stand .rate { inset-inline-end: 0; inset-block-end: 6px; }
+    .glass-in { padding: 24px 44px 0 26%; }
+    .tumbler:is([data-state='over'], [data-state='out']) [data-p='cube'] { display: none; } /* the words need its place */
+    .tumbler h1 { font-size: 25px; }
+    .tumbler .figure { font-size: clamp(50px, 34cqb, 84px); }
+    .tumbler .figure.long { font-size: clamp(42px, 27cqb, 64px); }
+    .tumbler .figure em { flex-basis: auto; }
+    .tumbler p { margin-block-start: 2px; gap: 0; font-size: 15px; }
+  }
+}
+@keyframes well { from { translate: 0 280px; } }
+@keyframes ripple { 30% { translate: 0 3px; scale: 1 1.7; } 60% { translate: 0 -1px; scale: 1 0.7; } }
