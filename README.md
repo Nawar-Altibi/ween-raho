@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/readme/cover.webp" alt="Ween Raho on three phones: the plan, today, and the month at night" width="100%" />
+<img src="docs/readme/cover.webp" alt="Ween Raho on a laptop and two phones: a juice shop with today’s money in a tall glass, the notebook open beside it, and the month at night" width="100%" />
 
 # وين راحوا؟ — Ween Raho
 
@@ -65,13 +65,23 @@ By the 20th the money is gone and nobody saw it leave. Most expense apps answer 
 - **The line to write on is always under your thumb,** on every page. What you buy again and again is one tap.
 - **Slide a line away** to delete it, and take it back if you did not mean it.
 
-<div align="center">
+## On a laptop, the window is the shop
 
-<img src="docs/readme/laptop.webp" width="86%" alt="On a laptop the notebook opens to two pages" />
+<img src="docs/readme/tour.webp" width="100%" alt="Typing two spends while the juice goes down, pointing at the layers of the month, then saving more in the plan" />
 
-<sub>On a laptop the notebook opens to two pages. Screens show sample data.</sub>
+- **Today’s money stands on the counter** in a tall glass under the awning, with the notebook open beside it. The juice drops while you write the line, before you save it.
+- **It moves like juice.** Stir it with the pointer, and the ice and the straw ride the wave. When it is calm, nothing is drawn.
+- **The month is poured next to its names.** Point at a layer to see what it is made of, or at a line to see its layer.
+- **Change a figure in the plan** and the layers settle at their new depth, while the glass on the counter shows what that leaves for today.
 
-</div>
+<table>
+<tr>
+<td width="50%" align="center"><img src="docs/readme/laptop-dark.webp" alt="The shop at night, lit by the glass" /><br /><b>At night</b><br />The glass is the lamp, and it dims as the money goes</td>
+<td width="50%" align="center"><img src="docs/readme/laptop-plan.webp" alt="The plan as layers: spending, savings and fixed bills" /><br /><b>The plan</b><br />What is left to spend, what you save, what is already promised</td>
+</tr>
+</table>
+
+<div align="center"><sub>Screens show sample data.</sub></div>
 
 ## Run it
 
@@ -97,10 +107,11 @@ Google sign-in opens on the published address only, not on localhost.
 src/
 ├─ lib/        money, dates, parse, insight, sync, excel: plain functions with tests beside them
 ├─ views/      today, month, plan, setup, account, the sheets, and the phone’s dock
+├─ glass.tsx   the laptop’s glass: a row of springs for the surface, with ice and a straw riding it
 ├─ drag.ts     swipes, the keyboard and the tilt
 ├─ store.ts    state, saving on the device, backup
 ├─ cloud.ts    Firestore, loaded only when an account is used
-└─ styles/     the apricot and leaf-green theme, light and dark; phone.css is the phone’s own layout
+└─ styles/     the apricot and leaf-green theme, light and dark; phone.css and desk.css are the two layouts
 firestore.rules   each save is readable and writable by its owner alone
 ```
 
