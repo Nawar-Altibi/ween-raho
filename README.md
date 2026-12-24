@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/readme/cover.webp" alt="Ween Raho: the plan, today and month screens" width="100%" />
+<img src="docs/readme/cover.webp" alt="Ween Raho on three phones: the plan, today, and the month at night" width="100%" />
 
 # وين راحوا؟ — Ween Raho
 
@@ -22,12 +22,12 @@ By the 20th the money is gone and nobody saw it leave. Most expense apps answer 
 
 <table>
 <tr>
-<td width="42%"><img src="docs/readme/entry.gif" alt="Typing two spends on one line; the glass drops as they are saved" /></td>
+<td width="40%"><img src="docs/readme/entry.webp" alt="Typing three spends on one line while the juice in the glass goes down" /></td>
 <td>
 
 ### Type it the way you would say it
 
-`خضرة 90، تكسي 50` is two spends. The app splits the line, sorts each one into a category, and lowers the glass.
+`خضرة 90، تكسي 120` is two spends. The app splits the line, sorts each one into a category, and **the glass goes down while you are still typing**, so you see what it leaves before you save it.
 
 - Several spends on one line, in Arabic or Western digits
 - New liras, old liras or dollars
@@ -50,13 +50,22 @@ By the 20th the money is gone and nobody saw it leave. Most expense apps answer 
 | ☁️ **Sync if you want it** | Works offline with no account. Sign in with Google and your phone and laptop join their entries instead of overwriting each other. |
 | 📊 **Your data is yours** | Export to Excel, or save a backup file. |
 
-## Screens
+## On a phone, the screen is the glass
 
 <div align="center">
 
 | Where it went | The plan | At night |
 |:---:|:---:|:---:|
 | <img src="docs/readme/month.webp" width="240" alt="Month by category" /> | <img src="docs/readme/plan.webp" width="240" alt="Budget and fixed bills" /> | <img src="docs/readme/month-dark.webp" width="240" alt="Month in the dark theme" /> |
+
+</div>
+
+- **The juice is what you can still spend today.** It drops as you spend, turns to an empty red glass when you go over, and stays level when you tilt the phone.
+- **The month is the same glass, poured in layers:** the more a thing took, the deeper it stands. Swipe it for the month before.
+- **The line to write on is always under your thumb,** on every page. What you buy again and again is one tap.
+- **Slide a line away** to delete it, and take it back if you did not mean it.
+
+<div align="center">
 
 <img src="docs/readme/laptop.webp" width="86%" alt="On a laptop the notebook opens to two pages" />
 
@@ -87,10 +96,11 @@ Google sign-in opens on the published address only, not on localhost.
 ```
 src/
 ├─ lib/        money, dates, parse, insight, sync, excel: plain functions with tests beside them
-├─ views/      today, month, plan, setup, account and the sheets
+├─ views/      today, month, plan, setup, account, the sheets, and the phone’s dock
+├─ drag.ts     swipes, the keyboard and the tilt
 ├─ store.ts    state, saving on the device, backup
 ├─ cloud.ts    Firestore, loaded only when an account is used
-└─ styles/     the apricot and leaf-green theme, light and dark
+└─ styles/     the apricot and leaf-green theme, light and dark; phone.css is the phone’s own layout
 firestore.rules   each save is readable and writable by its owner alone
 ```
 

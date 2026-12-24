@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Tab } from '../app';
 import { daysBetween } from '../lib/dates';
 import { closing, CUR, fig, money, num, todayOf } from '../lib/money';
@@ -97,6 +97,8 @@ export function TodayPage({ go }: { go: (t: Tab) => void }) {
   const wide = useWide();
   const written = useUi((u) => u.fresh);
   const fresh = useMemo(() => new Set(written), [written]);
+  // Drawn in once: coming back to the page later, they are lines like any other.
+  useEffect(() => { const t = setTimeout(() => written.length && useUi.setState({ fresh: [] }), 1500); return () => clearTimeout(t); }, [written]);
   const days = useMemo(() => groupDays(data.spends.filter((s) => s.date <= today)), [data.spends, today]);
   const now = days.find(([d]) => d === today)?.[1] ?? [];
   const earlier = days.filter(([d]) => d !== today && daysBetween(d, today) <= 7).slice(0, 3);
