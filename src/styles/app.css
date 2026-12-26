@@ -287,6 +287,13 @@ legend { font-weight: 500; padding: 0; }
 .sheet header { display: flex; align-items: center; justify-content: space-between; margin-inline-end: -10px; }
 .sheet .cats { grid-template-columns: repeat(4, 1fr); padding-block: 16px; }
 .sheet .muted { margin-block: 12px; }
+.rate-now { margin-block: 18px 4px; font-size: 19px; }
+.rate-now b { font: 700 40px/1 var(--hand); margin-inline: 4px; }
+.steps { display: grid; gap: 2px; padding-inline-start: 20px; }
+.steps .link { display: inline-flex; align-items: center; gap: 5px; margin-inline-end: 6px; }
+.steps .link svg { inline-size: 15px; block-size: 15px; }
+input.text.key { flex: 1; text-align: left; }
+.line > .line-label:has(+ .key) { flex: none; }
 .row.end { margin-block-start: 6px; justify-content: space-between; }
 
 .toast {

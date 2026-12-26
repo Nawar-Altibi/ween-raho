@@ -3,11 +3,13 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
-export default defineConfig({
+// `--mode app` makes the files that go inside the Android app: they are on the phone already, so no service worker.
+export default defineConfig(({ mode }) => ({
   base: './',
+  build: { outDir: mode === 'app' ? 'dist-app' : 'dist' },
   plugins: [
     react(),
-    VitePWA({
+    mode !== 'app' && VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['apricot-180.png', 'apricot-192.png'],
       manifest: {
@@ -29,4 +31,4 @@ export default defineConfig({
     }),
   ],
   test: { environment: 'node' },
-});
+}));

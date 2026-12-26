@@ -1,4 +1,5 @@
 import type { FirebaseOptions } from 'firebase/app';
+import { onPhone } from './native';
 
 export const EMULATOR = import.meta.env.MODE === 'emulator';
 
@@ -10,8 +11,8 @@ const LIVE: FirebaseOptions = {
   authDomain: 'ween-raho.firebaseapp.com',
 };
 
-/** Google only opens its window on the published address, so a local copy says so instead of failing. */
-export const CAN_SIGN_IN = EMULATOR || !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(globalThis.location?.hostname ?? '');
+/** Google only opens its window on the published address, so a local copy says so instead of failing. The Android app has the phone's own window. */
+export const CAN_SIGN_IN = EMULATOR || onPhone || !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(globalThis.location?.hostname ?? '');
 export const firebaseConfig: FirebaseOptions = EMULATOR
   ? { projectId: 'demo-weenraho', apiKey: 'demo', authDomain: 'localhost', appId: 'demo' }
   : LIVE;

@@ -4,3 +4,5 @@ dist
 *.tsbuildinfo
 *.log
 .env*
+dist-app
+*.apk

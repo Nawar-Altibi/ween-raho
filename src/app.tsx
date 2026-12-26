@@ -7,7 +7,10 @@ import { Plan } from './views/plan';
 import { Setup } from './views/setup';
 import { Sheets } from './views/sheets';
 import { TodayPage } from './views/today';
+import { barsOver } from './native';
 import { useStore } from './store';
+import { useSwipe } from './swipe';
+import { knock } from './drag';
 import { Toast, useMedia, useWide } from './ui';
 
 export type Tab = 'today' | 'month' | 'plan';
@@ -23,7 +26,9 @@ function useTheme() {
   const last = useRef('');
   useEffect(() => {
     const now = getComputedStyle(document.documentElement).getPropertyValue('--bar').trim();
-    if (now !== last.current) document.querySelector('meta[name=theme-color]')!.setAttribute('content', (last.current = now));
+    if (now === last.current) return;
+    document.querySelector('meta[name=theme-color]')!.setAttribute('content', (last.current = now));
+    barsOver(now, dark ? '#000' : '#fff');
   });
 }
 
@@ -38,6 +43,8 @@ export function App() {
     return () => window.removeEventListener('hashchange', f);
   }, []);
   const go = (t: Tab) => { location.hash = t; };
+  const page = useRef<HTMLElement>(null);
+  useSwipe(page, { at: TABS.findIndex(([t]) => t === tab), of: TABS.length, on: !wide && started, go: (n) => { knock(); go(TABS[n][0]); } });
   // On the laptop today never leaves: it has the glass and the right page, and only the left page turns.
   const left = tab === 'plan' ? 'plan' : 'month';
   const far = useRef<HTMLElement>(null);
@@ -70,7 +77,7 @@ export function App() {
   if (!started) return <><main className="page alone"><Setup /></main><Toast /></>;
   return (
     <div className="book">
-      <main className="page" key={tab}>{tab === 'today' ? <TodayPage go={go} /> : tab === 'month' ? <Month /> : <Plan />}</main>
+      <main className="page" ref={page} key={tab}>{tab === 'today' ? <TodayPage go={go} /> : tab === 'month' ? <Month /> : <Plan />}</main>
       <Dock here={tab === 'today'}>{nav}</Dock>
       <Sheets />
       <Toast />

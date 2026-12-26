@@ -1,8 +1,9 @@
 import { initializeApp } from 'firebase/app';
-import { connectAuthEmulator, getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut as authSignOut } from 'firebase/auth';
+import { connectAuthEmulator, getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithCredential, signInWithPopup, signOut as authSignOut } from 'firebase/auth';
 import { Bytes, connectFirestoreEmulator, doc, getFirestore, onSnapshot, runTransaction, serverTimestamp } from 'firebase/firestore';
 import { accountError, useAccount } from './account';
 import { EMULATOR, firebaseConfig } from './firebase-config';
+import { forgetGoogle, onPhone, pickGoogle } from './native';
 import { adopt, eq, merge, pack, shared, unpack, type Shared } from './lib/sync';
 import { emptyData, parseData, snapshot, useStore } from './store';
 
@@ -135,20 +136,28 @@ onAuthStateChanged(auth, (user) => {
   if (user && useStore.getState().owner) quietly();
 });
 
+/** Google's window in a browser; the phone's own account picker in the app. */
+const enter = async () => (onPhone ? signInWithCredential(auth, GoogleAuthProvider.credential(await pickGoogle())) : signInWithPopup(auth, google));
+
+async function leave() {
+  if (onPhone) await forgetGoogle();
+  await authSignOut(auth);
+}
+
 /** Opens Google's window, then joins this device with the account. */
 export async function signIn(): Promise<{ found: boolean }> {
   entering = true;
   try {
-    const { user } = await signInWithPopup(auth, google);
+    const { user } = await enter();
     const { owner } = useStore.getState();
     if (owner && owner !== user.uid) {
-      await authSignOut(auth);
+      await leave();
       throw fail('other-account');
     }
     try {
       return { found: await sync() };
     } catch (e) {
-      if (!owner) await authSignOut(auth); // never half in: an account that did not link is not signed in
+      if (!owner) await leave(); // never half in: an account that did not link is not signed in
       throw e;
     }
   } finally {
@@ -166,7 +175,7 @@ export async function signOut(): Promise<void> {
   try {
     clearTimeout(timer);
     stop();
-    await authSignOut(auth);
+    await leave();
     useStore.getState().unlink();
   } finally {
     closing = false;

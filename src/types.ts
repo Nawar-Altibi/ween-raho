@@ -41,6 +41,11 @@ export interface Settings {
   save: number;
   rate: number;
   rateAt: ISO;
+  /** The rate comes from sp-today.com by itself, with the person's own free key. */
+  rateAuto: boolean;
+  rateKey: string;
+  /** When the site was last asked, from any device. Milliseconds. */
+  rateAsked: number;
   /** Currency of the large figures. */
   show: Cur;
   /** What a bare number means in the entry line. */

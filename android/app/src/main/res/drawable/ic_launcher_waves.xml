@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the juice behind the mark in public/apricot-512.png -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="512" android:viewportHeight="512">
+    <path android:fillColor="#ffe4b0" android:pathData="M0,0h512v512H0z" />
+    <path android:fillColor="#ffcc70" android:pathData="M0,190C60,150 190,148 320,197C400,215 465,200 512,176V512H0z" />
+    <path android:fillColor="#ffb52e" android:pathData="M0,207C80,240 170,240 250,212C340,180 440,180 512,213V512H0z" />
+</vector>

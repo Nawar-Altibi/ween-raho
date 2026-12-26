@@ -7,6 +7,8 @@
   [data-theme='dark'] { --ground: #0b1711; --card: #172a21; }
   :root:has(.glass:is([data-state='over'], [data-state='out']), .pour[data-state='out']) { --bar: var(--empty); }
   html, body { background: var(--ground); }
+  body { touch-action: pan-y pinch-zoom; } /* sideways is for turning to the next tab: src/swipe.ts */
+  .book { overflow-x: clip; }
   .page { background: var(--ground); overflow-x: clip; }
   .book .page { padding-block: 0 calc(max(env(safe-area-inset-bottom) - 8px, 10px) + 158px); }
   .book:has(.write) .page { padding-block-end: calc(max(env(safe-area-inset-bottom) - 8px, 10px) + 104px); }

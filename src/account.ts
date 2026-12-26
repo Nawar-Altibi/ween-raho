@@ -39,7 +39,7 @@ export function startCloud() {
 export function accountError(e: unknown): string | null {
   const code = (e as { code?: string })?.code ?? '';
   if (/cancelled-popup-request/.test(code)) return null;
-  if (/popup-closed-by-user|user-cancelled/.test(code)) return 'وقف الدخول قبل ما يخلص. جرّب مرة تانية، وخلي نافذة Google تسكّر لحالها.';
+  if (/popup-closed-by-user|user-cancelled|SIGN_IN_CANCELED/.test(code)) return 'وقف الدخول قبل ما يخلص. جرّب مرة تانية، وخلي نافذة Google تسكّر لحالها.';
   if (code === 'slow') return 'النت بطيء هلق وما لحقنا نوصل لحسابك. جرّب مرة تانية.';
   if (code === 'other-account') return 'هالجهاز مربوط بحساب تاني. فوت بنفس الحساب يلي كنت فايت فيه.';
   if (code === 'newer') return 'حسابك محفوظ بنسخة أحدث من التطبيق. سكّره وافتحه من جديد ليتحدّث.';

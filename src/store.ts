@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import type { Bill, CatId, Data, Goal, ISO, Month, Settings, Spend } from './types';
 import { todayISO } from './lib/dates';
+import { handToPhone, onPhone } from './native';
 import { setDigits } from './lib/money';
 import type { Draft } from './lib/parse';
 import { clean, merge, type Shared } from './lib/sync';
@@ -11,7 +12,7 @@ const KEY = 'ween-raho';
 export const emptyData = (): Data => ({
   spends: [], bills: [], months: {},
   goal: { name: '', start: 0 },
-  settings: { income: 0, payday: 1, save: 0, rate: 0, rateAt: '', show: 'syp', unit: 'new', digits: 'arab', theme: 'auto' },
+  settings: { income: 0, payday: 1, save: 0, rate: 0, rateAt: '', rateAuto: false, rateKey: '', rateAsked: 0, show: 'syp', unit: 'new', digits: 'arab', theme: 'auto' },
   started: false,
 });
 
@@ -106,6 +107,10 @@ export const snapshot = (): Data => {
 /* ---------- files ---------- */
 
 export function download(blob: Blob, name: string) {
+  if (onPhone) {
+    void handToPhone('save', blob, name).then((done) => { if (done) toast('انحفظ الملف'); }, () => toast('ما قدرنا نحفظ الملف. جرّب مكان تاني.'));
+    return;
+  }
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -113,8 +118,11 @@ export function download(blob: Blob, name: string) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-export const downloadBackup = () =>
-  download(new Blob([JSON.stringify({ app: KEY, version: 1, data: snapshot() })], { type: 'application/json' }), `ween-raho-${todayISO()}.json`);
+/** The key to the rate stays out of it: files get passed around. */
+export const downloadBackup = () => {
+  const data = snapshot();
+  download(new Blob([JSON.stringify({ app: KEY, version: 1, data: { ...data, settings: { ...data.settings, rateKey: '' } } })], { type: 'application/json' }), `ween-raho-${todayISO()}.json`);
+};
 
 /** Checks a backup file and returns its data, or null if it is not one of ours. */
 export function readBackup(text: string): Data | null {

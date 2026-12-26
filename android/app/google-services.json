@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "331007706065",
+    "project_id": "ween-raho",
+    "storage_bucket": "ween-raho.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:331007706065:android:5c966d359ea329391956f0",
+        "android_client_info": {
+          "package_name": "com.nawaraltibi.weenraho"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "331007706065-llgfl7skt92csecpu5ui3fdhj132ofp8.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.nawaraltibi.weenraho",
+            "certificate_hash": "bc50cc060f80b3a2d3afa76851927a9d372e73d0"
+          }
+        },
+        {
+          "client_id": "331007706065-2g73cuiducshf4choq9co61330dhc6d2.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCwpwQjsP7CynJnytOIw1GsjXy1eQJYQMs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "331007706065-2g73cuiducshf4choq9co61330dhc6d2.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

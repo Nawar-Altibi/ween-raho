@@ -1,0 +1,12 @@
+{
+  "appId": "com.nawaraltibi.weenraho",
+  "appName": "وين راحوا؟",
+  "webDir": "dist-app",
+  "backgroundColor": "#fdf3e1",
+  "plugins": {
+    "FirebaseAuthentication": {
+      "skipNativeAuth": true,
+      "providers": ["google.com"]
+    }
+  }
+}

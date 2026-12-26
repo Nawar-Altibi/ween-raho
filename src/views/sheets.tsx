@@ -1,10 +1,12 @@
-import { Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { ExternalLink, RefreshCw, Trash2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import type { Bill, Spend } from '../types';
 
 import { CATS, guess } from '../lib/cats';
 import { fixRate, num } from '../lib/money';
-import { openSheet, undoable, useStore, useUi } from '../store';
+import { nearDay } from '../lib/words';
+import { askRate, KEY_PAGE, useRate } from '../rate';
+import { openSheet, toast, undoable, useStore, useUi } from '../store';
 import { CatGrid, Choice, Line, NumberInput, Sheet, useToday } from '../ui';
 
 const CURS = [['syp', 'ليرة'], ['usd', '$']] as ['syp' | 'usd', string][];
@@ -76,19 +78,60 @@ function BillSheet({ bill }: { bill?: Bill }) {
   );
 }
 
+/** The price from the site. The first time, it needs a key of the person's own: two minutes, once. */
+function AutoRate({ close }: { close: () => void }) {
+  const { rate, rateAt, rateKey, rateAuto, digits } = useStore((s) => s.settings);
+  const { busy, problem } = useRate();
+  const today = useToday();
+  const [key, setKey] = useState('');
+  const [again, setAgain] = useState(false);
+  useEffect(() => useRate.setState({ problem: null }), []);
+  if (rateKey && rateAuto && !again) return (
+    <>
+      <p className="rate-now">{num(1)} $ = <b>{num(rate, 2)}</b> ليرة</p>
+      <p className="muted">سعر الشراء بدمشق من «الليرة اليوم»، يعني قديش بيعطوك على الدولار. {rateAt && `هاد سعر ${nearDay(rateAt, today)}`}، وبيتجدد لحاله لحد {num(3)} مرات باليوم.</p>
+      {problem && <p className="late" role="alert">{problem}</p>}
+      <div className="row end">
+        <button type="button" className="btn" disabled={busy} onClick={() => void askRate().then((ok) => { if (ok) { toast('تجدد السعر'); close(); } })}><RefreshCw aria-hidden />{busy ? 'عم نسأل…' : 'جدّده هلق'}</button>
+        <button type="button" className="link" onClick={() => setAgain(true)}>غيّر المفتاح</button>
+      </div>
+    </>
+  );
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); void askRate(key.trim()).then((ok) => { if (ok) { toast('صار السعر يجي لحاله'); close(); } else setAgain(false); }); }}>
+      <p className="muted">السعر من موقع «الليرة اليوم»، ببلاش. بيلزمه مفتاح خاص فيك، بتاخده مرة وحدة:</p>
+      <ol className="steps" style={{ listStyleType: digits === 'arab' ? 'arabic-indic' : 'decimal' }}>
+        <li><a className="link" href={KEY_PAGE} target="_blank" rel="noreferrer">افتح صفحة المفتاح<ExternalLink aria-hidden /></a> واكتب إيميلك.</li>
+        <li>افتح الرابط يلي بيوصلك عالإيميل وانسخ المفتاح (API key).</li>
+        <li>الصقه هون.</li>
+      </ol>
+      <label className="line"><span className="line-label">المفتاح</span>
+        <input type="text" className="text key" dir="ltr" value={key} maxLength={200} autoComplete="off" autoCapitalize="off" spellCheck={false} onChange={(e) => setKey(e.target.value)} /></label>
+      {problem && <p className="late" role="alert">{problem}</p>}
+      <div className="row end"><button type="submit" className="btn" disabled={!key.trim() || busy}>{busy ? 'عم نجرّبه…' : 'شغّله'}</button></div>
+    </form>
+  );
+}
+
 function RateSheet() {
   const { settings, setSettings } = useStore();
   const today = useToday();
+  const [way, setWay] = useState<'auto' | 'hand'>(settings.rateAuto ? 'auto' : 'hand');
   const [typed, setTyped] = useState<number | null>(settings.rate);
   const rate = typed && fixRate(typed);
   return (
     <Sheet title="سعر الدولار" onClose={() => openSheet(null)}>
       {(close) => (
-        <form onSubmit={(e) => { e.preventDefault(); if (!rate) return; setSettings({ rate, rateAt: today }); close(); }}>
-          <Line label={`${num(1)} $ بكم ليرة؟`} hint={rate && rate !== typed ? `يعني ${num(rate, 2)} جديدة` : undefined}><NumberInput autoFocus value={typed} onChange={setTyped} cur="syp" /></Line>
-          <p className="muted">اكتب السعر اللي صرّفت عليه. اللي سجلته قبل بيضل على سعره.</p>
-          <div className="row end"><button type="submit" className="btn" disabled={!rate}>احفظ</button></div>
-        </form>
+        <>
+          <Choice label="من وين السعر" value={way} options={[['hand', 'بكتبه بإيدي'], ['auto', 'بيجي لحاله']]} onChange={(w) => { setWay(w); if (w === 'auto' && settings.rateKey && !settings.rateAuto) { setSettings({ rateAuto: true }); void askRate(); } }} />
+          {way === 'auto' ? <AutoRate close={close} /> : (
+            <form onSubmit={(e) => { e.preventDefault(); if (!rate) return; setSettings({ rate, rateAt: today, rateAuto: false }); close(); }}>
+              <Line label={`${num(1)} $ بكم ليرة؟`} hint={rate && rate !== typed ? `يعني ${num(rate, 2)} جديدة` : undefined}><NumberInput autoFocus value={typed} onChange={setTyped} cur="syp" /></Line>
+              <p className="muted">اكتب السعر اللي صرّفت عليه. اللي سجلته قبل بيضل على سعره.</p>
+              <div className="row end"><button type="submit" className="btn" disabled={!rate}>احفظ</button></div>
+            </form>
+          )}
+        </>
       )}
     </Sheet>
   );

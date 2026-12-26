@@ -8,10 +8,12 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { startCloud } from './account';
 import { App } from './app';
+import { keepRate } from './rate';
 
 // Ask the browser not to clear the notebook when disk space runs low.
 void navigator.storage?.persist?.();
 
 startCloud();
+keepRate();
 
 createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);

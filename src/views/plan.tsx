@@ -128,7 +128,7 @@ function Files() {
     if (!f) return;
     const data = readBackup(await f.text());
     if (!data) { toast('هالملف مو نسخة احتياطية من «وين راحوا؟».'); return; }
-    undoable(`رجعت نسخة فيها ${num(data.spends.length)} سطر`, () => replace(data));
+    undoable(`رجعت نسخة فيها ${num(data.spends.length)} سطر`, () => replace({ ...data, settings: { ...data.settings, rateKey: useStore.getState().settings.rateKey } }));
   };
   return (
     <section>
@@ -158,7 +158,7 @@ export function Plan() {
       <Goal />
       <section>
         <h2>الدفتر</h2>
-        <div className="line"><span className="line-label">سعر الدولار{settings.rateAt && <small>من {fullDay(settings.rateAt)}</small>}</span><i className="dots" aria-hidden />
+        <div className="line"><span className="line-label">سعر الدولار{settings.rateAt && <small>{settings.rateAuto ? 'تلقائي، من' : 'من'} {fullDay(settings.rateAt)}</small>}</span><i className="dots" aria-hidden />
           <button type="button" className="link price" onClick={() => openSheet({ type: 'rate' })}>{num(settings.rate, 2)} ليرة</button></div>
         <div className="line"><span className="line-label">الأرقام الكبيرة</span><Choice label="الأرقام الكبيرة" value={settings.show} options={[['syp', 'بالليرة'], ['usd', 'بالدولار']]} onChange={(show) => setSettings({ show })} /></div>
         <div className="line"><span className="line-label">شكل الأرقام</span><Choice label="شكل الأرقام" value={settings.digits} options={[['arab', '١٢٣'], ['latn', '123']]} onChange={(digits) => setSettings({ digits })} /></div>
